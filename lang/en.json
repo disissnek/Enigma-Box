@@ -186,10 +186,13 @@
             "BgImg": "Background"
         },
         "CipherPuzzle": {
-            "TargetText": "Plain text",
+            "TargetText": "Text to encode",
             "CipherMap": "Cipher table (letter:symbol)",
             "MapHint": "Comma-separated: a:☀, b:☾. An image can be used instead of a symbol: c:rune.png. Letters missing from the table get a random symbol.",
-            "PaperImg": "Paper background"
+            "PaperImg": "Paper background",
+            "TextHint": "After changing the text, a field for each letter appears below.",
+            "GlyphSize": "Symbol size, px",
+            "LetterField": "Letter “{letter}” — symbol or image"
         },
         "ScalePuzzle": {
             "Mode": "Mode",
@@ -198,7 +201,7 @@
             "TargetWeight": "Target weight",
             "Weights": "Weights",
             "WeightsHint": "Comma-separated image:weight, e.g. gruz6:10 (an image from the module img folder or a full path). A plain number is a weight without an image. Each weight can be used once.",
-            "RequireAll": "All weights must be used",
+            "RequireAll": "All weights must be placed",
             "HideValues": "Hide values (tilt only)",
             "MaxPerPan": "Max weights per pan (0 = unlimited)",
             "TargetLabel": "Sample label (defaults to its weight)",
@@ -215,7 +218,9 @@
             "StandImg": "Stand",
             "BeamImg": "Beam",
             "PanBackImg": "Pan (whole)",
-            "PanFrontImg": "Pan (front rim)"
+            "PanFrontImg": "Pan (front rim)",
+            "NoSolution": "GM only: these weights cannot solve the puzzle.",
+            "SolutionCount": "GM only: number of solutions — {count}."
         },
         "AlchemyPuzzle": {
             "Reagents": "Reagents",

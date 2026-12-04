@@ -368,7 +368,8 @@
 .pipe-cell { position: relative; display: flex; align-items: center; justify-content: center; background-size: cover; }
 .pipe-cell.rotatable { background-color: rgba(30, 26, 22, 0.85); box-shadow: inset 0 0 0 1px rgba(110, 86, 50, 0.6); cursor: pointer; }
 .pipe-cell.rotatable:hover { filter: brightness(1.2); }
-.pipe-cell.type-start, .pipe-cell.type-fin { background-color: rgba(30, 26, 22, 0.55); border-radius: 8px; }
+.pipe-cell.type-empty { background-color: rgba(30, 26, 22, 0.85); box-shadow: inset 0 0 0 1px rgba(110, 86, 50, 0.6); }
+.pipe-cell.type-start, .pipe-cell.type-fin { background-color: rgba(30, 26, 22, 0.85); box-shadow: inset 0 0 0 1px rgba(110, 86, 50, 0.6); }
 .pipe-piece { width: 100%; height: 100%; transition: transform 0.2s ease; pointer-events: none; }
 .pipe-piece img { width: 100%; height: 100%; border: none; object-fit: cover; }
 .pipe-svg { width: 100%; height: 100%; display: block; }
@@ -393,7 +394,7 @@
 /* ==========================================
    15. ВЗЛОМ ЗАМКА (Lockpick)
 ========================================== */
-.lockpick-board { display: inline-block; padding: 18px 26px; background: rgba(20, 18, 16, 0.88); background-size: cover; background-position: center; border: 2px solid #7c6238; border-radius: 8px; }
+.lockpick-board { display: inline-block; padding: 34px 52px; background-color: rgba(20, 18, 16, 0.88); background-size: 100% 100%; background-repeat: no-repeat; border-radius: 8px; }
 .lockpick-pins { display: flex; gap: 16px; justify-content: center; }
 .lockpick-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .lockpick-btn { width: 40px; height: 28px; line-height: 1; padding: 0; background: rgba(40, 32, 24, 0.9); color: #e8d9b0; border: 1px solid #7c6238; }
@@ -418,9 +419,9 @@
 .cipher-sheet { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 22px; padding: 22px; background-size: cover; background-position: center; border-radius: 6px; }
 .cipher-word { display: flex; gap: 4px; align-items: flex-end; }
 .cipher-slot { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.cipher-glyph { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #2b1d12; }
+.cipher-glyph { width: var(--glyph, 40px); height: var(--glyph, 40px); display: flex; align-items: center; justify-content: center; font-size: calc(var(--glyph, 40px) * 0.7); color: #2b1d12; }
 .cipher-glyph img { max-width: 100%; max-height: 100%; border: none; }
-.cipher-input { width: 30px !important; height: 34px; text-align: center; font-size: 20px; text-transform: uppercase; background: rgba(255, 255, 255, 0.35) !important; border: none !important; border-bottom: 2px solid #4a3d31 !important; border-radius: 0 !important; }
+.cipher-input { width: max(30px, calc(var(--glyph, 40px) * 0.8)) !important; height: 34px; text-align: center; font-size: 20px; text-transform: uppercase; background: rgba(255, 255, 255, 0.35) !important; border: none !important; border-bottom: 2px solid #4a3d31 !important; border-radius: 0 !important; }
 .cipher-punct { font-size: 22px; padding-bottom: 6px; }
 
 /* ==========================================
@@ -512,3 +513,6 @@
 .alchemy-empty { font-style: italic; opacity: 0.7; }
 .alchemy-ruined { color: #6b1a1a; font-weight: bold; margin-bottom: 4px; }
 .alchemy-result { color: #4b2a7a; font-weight: bold; font-size: 15px; margin-bottom: 4px; }
+
+.enigma-gm-note { font-size: 12px; color: #4a3d31; opacity: 0.85; margin: -6px 0 8px; }
+.enigma-gm-note.warn { color: #8b1a1a; font-weight: bold; opacity: 1; }

@@ -39,7 +39,10 @@ export class EnigmaConfig extends FormApplication {
             try {
                 const mod = await import(`./${entry.file}`);
                 const PuzzleClass = mod[entry.className];
-                if (PuzzleClass?.formConfiguration?.inputs) {
+                // Загадка может строить поля по текущим настройкам (например, по поле на каждую букву шифра).
+                if (typeof PuzzleClass?.formInputs === "function") {
+                    inputs = PuzzleClass.formInputs(config);
+                } else if (PuzzleClass?.formConfiguration?.inputs) {
                     inputs = PuzzleClass.formConfiguration.inputs;
                 }
             } catch (err) {
@@ -94,6 +97,17 @@ export class EnigmaConfig extends FormApplication {
             event.preventDefault();
             const config = this.document.getFlag(MODULE_ID, "config") || {};
             config.type = event.target.value;
+            await this.document.setFlag(MODULE_ID, "config", config);
+            this.render(true);
+        });
+
+        // Поля с rerender: после изменения сохраняем форму и перестраиваем её
+        // (так появляются поля, которые зависят от введённого значения).
+        html.find("[data-rerender]").change(async (event) => {
+            event.preventDefault();
+            const data = this._getSubmitData();
+            const config = this.document.getFlag(MODULE_ID, "config") || {};
+            for (const [k, v] of Object.entries(data)) config[k] = normalizeModulePath(v);
             await this.document.setFlag(MODULE_ID, "config", config);
             this.render(true);
         });

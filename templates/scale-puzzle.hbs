@@ -1,6 +1,8 @@
 <div class="puzzle-inner-content">
     <h1>{{docName}}</h1>
     {{#if description}}<p class="enigma-desc">{{{description}}}</p>{{/if}}
+    {{#if gmWarning}}<p class="enigma-gm-note warn"><i class="fas fa-exclamation-triangle"></i> {{gmWarning}}</p>{{/if}}
+    {{#if gmInfo}}<p class="enigma-gm-note"><i class="fas fa-eye"></i> {{gmInfo}}</p>{{/if}}
 
     <div class="scale-stage" style="width: {{stage.w}}px; height: {{stage.h}}px; {{#if stage.bg}}background-image: url('{{{stage.bg}}}');{{/if}}">
         <img class="scale-stand" src="{{{stand.img}}}" style="left: {{stand.x}}px; top: {{stand.y}}px; width: {{stand.w}}px; height: {{stand.h}}px;">

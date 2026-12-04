@@ -20,13 +20,41 @@ export class CipherPuzzle extends BasePuzzleLock {
     }
 
     static get formConfiguration() {
-        return {
-            inputs: [
-                { name: "targetText", label: "ENIGMA.CipherPuzzle.TargetText", type: "text", value: "кошка съела мышку" },
-                { name: "cipherMap", label: "ENIGMA.CipherPuzzle.CipherMap", type: "text", value: "к:☀, о:☾, ш:★, а:◆, с:▲, ъ:■, е:●, л:▼, м:✦, ы:❖, у:✿", hint: "ENIGMA.CipherPuzzle.MapHint" },
-                { name: "paperImg", label: "ENIGMA.CipherPuzzle.PaperImg", type: "filepicker", value: "" }
-            ]
-        };
+        return { inputs: CipherPuzzle.formInputs({}) };
+    }
+
+    /** Ключ поля для буквы: glyph_043a и т.п. (в имени поля нельзя использовать саму букву). */
+    static glyphKey(letter) {
+        return "glyph_" + Array.from(norm(letter)).map(c => c.codePointAt(0).toString(16).padStart(4, "0")).join("");
+    }
+
+    /** Уникальные буквы текста в порядке появления. */
+    static lettersOf(text) {
+        const seen = [];
+        for (const ch of Array.from(String(text || ""))) {
+            const k = norm(ch);
+            if (IS_LETTER.test(ch) && !seen.includes(k)) seen.push(k);
+        }
+        return seen;
+    }
+
+    /** Поля настроек строятся по тексту: на каждую букву — символ или картинка. */
+    static formInputs(config) {
+        const text = String(config?.targetText ?? "Кошка и мышка поют");
+        const inputs = [
+            { name: "targetText", label: "ENIGMA.CipherPuzzle.TargetText", type: "text", value: "Кошка и мышка поют", rerender: true, hint: "ENIGMA.CipherPuzzle.TextHint" },
+            { name: "paperImg", label: "ENIGMA.CipherPuzzle.PaperImg", type: "filepicker", value: "" },
+            { name: "glyphSize", label: "ENIGMA.CipherPuzzle.GlyphSize", type: "number", value: 40, min: 20, max: 120 }
+        ];
+        for (const letter of CipherPuzzle.lettersOf(text)) {
+            inputs.push({
+                name: CipherPuzzle.glyphKey(letter),
+                label: enigmaLocalize("ENIGMA.CipherPuzzle.LetterField", { letter: letter.toUpperCase() }),
+                type: "filepicker",
+                value: ""
+            });
+        }
+        return inputs;
     }
 
     _resolveImg(val) {
@@ -52,6 +80,10 @@ export class CipherPuzzle extends BasePuzzleLock {
 
     _glyphMap(text) {
         const map = CipherPuzzle.parseMap(this.config.cipherMap);
+        for (const letter of CipherPuzzle.lettersOf(text)) {
+            const v = String(this.config[CipherPuzzle.glyphKey(letter)] ?? "").trim();
+            if (v) map.set(letter, v);
+        }
         const used = new Set(map.values());
         const pool = FALLBACK_GLYPHS.filter(g => !used.has(g));
         for (const ch of Array.from(text)) {
@@ -63,7 +95,7 @@ export class CipherPuzzle extends BasePuzzleLock {
     }
 
     _text() {
-        return String(this.config.targetText || "кошка съела мышку").trim();
+        return String(this.config.targetText || "Кошка и мышка поют").trim();
     }
 
     static isSolved(text, answers) {
@@ -99,6 +131,7 @@ export class CipherPuzzle extends BasePuzzleLock {
         data.description = this.config.description || "";
         data.paperImg = this.normalizeAssetPath(String(this.config.paperImg || "").trim());
         data.words = words;
+        data.glyphSize = BasePuzzleLock.clampInt(this.config.glyphSize, 20, 120, 40);
         return data;
     }
 

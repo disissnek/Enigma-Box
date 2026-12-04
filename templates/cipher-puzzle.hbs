@@ -2,7 +2,7 @@
     <h1>{{docName}}</h1>
     {{#if description}}<p class="enigma-desc">{{{description}}}</p>{{/if}}
 
-    <div class="cipher-sheet" {{#if paperImg}}style="background-image: url('{{{paperImg}}}');"{{/if}}>
+    <div class="cipher-sheet" style="--glyph: {{glyphSize}}px; {{#if paperImg}}background-image: url('{{{paperImg}}}');{{/if}}">
         {{#each words as |word|}}
             <div class="cipher-word">
                 {{#each word as |slot|}}

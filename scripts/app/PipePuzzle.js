@@ -285,7 +285,8 @@ export class PipePuzzle extends BasePuzzleLock {
                 rotatable: !cell.fixed,
                 deg,
                 wet: wet.has(index),
-                bg: !cell.fixed ? backImg : "",
+                // Пустые клетки по краям тоже получают фон, чтобы поле было ровным прямоугольником.
+                bg: (cell.type === "start" || cell.type === "fin") ? "" : backImg,
                 img,
                 svg: !img && cell.type !== "empty" ? PipePuzzle.svgFor(cell.type) : ""
             };

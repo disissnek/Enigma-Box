@@ -31,7 +31,7 @@ export class LockpickPuzzle extends BasePuzzleLock {
                 { name: "freePins", label: "ENIGMA.LockpickPuzzle.FreePins", type: "number", value: 1, min: 0, max: 6, hint: "ENIGMA.LockpickPuzzle.FreeHint" },
                 { name: "showFree", label: "ENIGMA.LockpickPuzzle.ShowFree", type: "checkbox", value: true },
                 { name: "pinSound", label: "ENIGMA.LockpickPuzzle.Sound", type: "audiopicker", value: "modules/enigma-box/sounds/metal_move01.wav" },
-                { name: "bgImg", label: "ENIGMA.LockpickPuzzle.BgImg", type: "filepicker", value: "" }
+                { name: "bgImg", label: "ENIGMA.LockpickPuzzle.BgImg", type: "filepicker", value: "modules/enigma-box/img/cilindrifon.png" }
             ]
         };
     }
@@ -80,7 +80,7 @@ export class LockpickPuzzle extends BasePuzzleLock {
         const showFree = this.config.showFree === undefined ? true : BasePuzzleLock.toBool(this.config.showFree);
 
         data.description = this.config.description || "";
-        data.bgImg = this.normalizeAssetPath(String(this.config.bgImg || "").trim());
+        data.bgImg = this.normalizeAssetPath(String(this.config.bgImg || "modules/enigma-box/img/cilindrifon.png").trim());
         data.trackH = TRACK_H;
         data.lineY = TOP_PAD + TARGET_STEP * STEP_PX;
         data.pins = state.lockpick.pins.map((p, index) => {

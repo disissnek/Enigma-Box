@@ -36,10 +36,10 @@ export class ScalePuzzle extends BasePuzzleLock {
                     ]
                 },
                 { name: "targetWeight", label: "ENIGMA.ScalePuzzle.TargetWeight", type: "number", value: 10, min: 1, max: 999 },
-                { name: "weightsConfig", label: "ENIGMA.ScalePuzzle.Weights", type: "text", value: "gruz2:2,gruz3:2,gruz4:2,gruz5:5,gruz6:10,gruz1:15", hint: "ENIGMA.ScalePuzzle.WeightsHint" },
+                { name: "weightsConfig", label: "ENIGMA.ScalePuzzle.Weights", type: "text", value: "gruz2:4,gruz3:7,gruz4:3,gruz5:6,gruz6:9,gruz1:5", hint: "ENIGMA.ScalePuzzle.WeightsHint" },
                 { name: "maxPerPan", label: "ENIGMA.ScalePuzzle.MaxPerPan", type: "number", value: 3, min: 0, max: 20 },
-                { name: "requireAll", label: "ENIGMA.ScalePuzzle.RequireAll", type: "checkbox", value: false },
-                { name: "hideValues", label: "ENIGMA.ScalePuzzle.HideValues", type: "checkbox", value: false },
+                { name: "requireAll", label: "ENIGMA.ScalePuzzle.RequireAll", type: "checkbox", value: true },
+                { name: "hideValues", label: "ENIGMA.ScalePuzzle.HideValues", type: "checkbox", value: true },
                 { name: "sampleImg", label: "ENIGMA.ScalePuzzle.SampleImg", type: "filepicker", value: "" },
                 { name: "bgImg", label: "ENIGMA.ScalePuzzle.BgImg", type: "filepicker", value: "modules/enigma-box/img/backgir.jpg" },
                 { name: "standImg", label: "ENIGMA.ScalePuzzle.StandImg", type: "filepicker", value: "modules/enigma-box/img/ves4.png" },
@@ -54,7 +54,7 @@ export class ScalePuzzle extends BasePuzzleLock {
 
     /** "gruz6:10, gruz1:15, 3" → гири. Слева — картинка (имя файла из img/ или путь), справа — вес. Просто число — гиря без картинки. */
     _parseWeights() {
-        const raw = String(this.config.weightsConfig ?? this.config.weights ?? "").trim() || "gruz2:2,gruz3:2,gruz4:2,gruz5:5,gruz6:10,gruz1:15";
+        const raw = String(this.config.weightsConfig ?? this.config.weights ?? "").trim() || "gruz2:4,gruz3:7,gruz4:3,gruz5:6,gruz6:9,gruz1:5";
         return raw.split(/[,;\n]/).map(s => s.trim()).filter(Boolean).map(part => {
             const i = part.lastIndexOf(":");
             if (i === -1) {
@@ -83,8 +83,8 @@ export class ScalePuzzle extends BasePuzzleLock {
             mode,
             target: Math.max(1, Number(cfg.targetWeight) || 10),
             weights: weights.length ? weights : [{ weight: 1, img: "" }],
-            requireAll: BasePuzzleLock.toBool(cfg.requireAll),
-            hide: BasePuzzleLock.toBool(cfg.hideValues),
+            requireAll: cfg.requireAll === undefined ? true : BasePuzzleLock.toBool(cfg.requireAll),
+            hide: cfg.hideValues === undefined ? true : BasePuzzleLock.toBool(cfg.hideValues),
             maxPerPan: BasePuzzleLock.clampInt(cfg.maxPerPan, 0, 20, 3)
         };
     }
@@ -107,6 +107,30 @@ export class ScalePuzzle extends BasePuzzleLock {
         if (s.mode === "right") return pans.right.length > 0 && right === s.target;
         if (s.mode === "sample") return pans.left.length > 0 && left === right;
         return pans.left.length > 0 && pans.right.length > 0 && left === right;
+    }
+
+    /**
+     * Перебираем все раскладки (каждая гиря: в запасе, слева или справа) и считаем решения.
+     * Нужно ГМу: сразу видно, если настройки не решаются или решений слишком много.
+     */
+    static countSolutions(s) {
+        const n = s.weights.length;
+        if (n > 12) return -1;
+        let count = 0;
+        const total = 3 ** n;
+        for (let m = 0; m < total; m++) {
+            const pans = { left: [], right: [] };
+            let x = m;
+            for (let i = 0; i < n; i++) {
+                const d = x % 3; x = Math.floor(x / 3);
+                if (d === 1) pans.left.push(i); else if (d === 2) pans.right.push(i);
+            }
+            if (s.maxPerPan > 0 && (pans.left.length > s.maxPerPan || pans.right.length > s.maxPerPan)) continue;
+            if (s.mode === "sample" && pans.right.length) continue;
+            if (ScalePuzzle.isSolved(s, pans)) count++;
+        }
+        // В режиме баланса зеркальная раскладка (левое ↔ правое) — то же самое решение.
+        return s.mode === "balance" ? count / 2 : count;
     }
 
     /** Наклон всегда заметный (от 5°), больше при большой разнице. Положительный — правая чаша ниже. */
@@ -165,6 +189,12 @@ export class ScalePuzzle extends BasePuzzleLock {
         const used = new Set([...pans.left, ...pans.right]);
         const full = (side) => s.maxPerPan > 0 && pans[side].length >= s.maxPerPan;
         const sampleImg = img("sampleImg", "");
+
+        if (game.user.isGM) {
+            const solutions = ScalePuzzle.countSolutions(s);
+            if (solutions === 0) data.gmWarning = enigmaLocalize("ENIGMA.ScalePuzzle.NoSolution");
+            else if (solutions > 0) data.gmInfo = enigmaLocalize("ENIGMA.ScalePuzzle.SolutionCount", { count: solutions });
+        }
 
         data.description = cfg.description || "";
         data.stage = { w: STAGE_W, h: STAGE_H, bg: img("bgImg", "modules/enigma-box/img/backgir.jpg") };
