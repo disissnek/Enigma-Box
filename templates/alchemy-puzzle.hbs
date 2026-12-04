@@ -8,7 +8,7 @@
             <div class="alchemy-shelf-row">
             {{#each reagents as |r|}}
                 <button type="button" class="alchemy-reagent" data-index="{{r.index}}" title="{{r.name}}" {{#if ../ruined}}disabled{{/if}} {{#if ../done}}disabled{{/if}}>
-                    <span class="alchemy-reagent-name">{{r.name}}</span>
+                    <span class="alchemy-reagent-name" lang="ru">{{r.name}}</span>
                     {{#if r.img}}
                         <img src="{{{r.img}}}">
                     {{else}}{{#if r.isJar}}

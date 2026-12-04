@@ -44,7 +44,7 @@ export class AlchemyPuzzle extends BasePuzzleLock {
                 {
                     name: "reagents", label: "ENIGMA.AlchemyPuzzle.Reagents", type: "textarea", rows: 6,
                     hint: "ENIGMA.AlchemyPuzzle.ReagentsHint",
-                    value: "Лунная роса | бутыль 3\nКровь саламандры | бутыль 8\nКорень мандрагоры | мешочек | #8a6d3b\nПепел феникса | бутыль 1\nСлеза дриады | бутыль 6\nЗвёздная пыль | бутыль 5"
+                    value: "Лунная роса | бутыль 3\nКровь саламандры | бутыль 8\nКорень мандрагоры | бутыль 2\nПепел феникса | бутыль 1\nСлеза дриады | бутыль 6\nЗвёздная пыль | бутыль 5"
                 },
                 {
                     name: "recipe", label: "ENIGMA.AlchemyPuzzle.Recipe", type: "textarea", rows: 5,

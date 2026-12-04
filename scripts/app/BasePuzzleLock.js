@@ -102,6 +102,24 @@ export class BasePuzzleLock extends Application {
         }
     }
 
+    activateListeners(html) {
+        super.activateListeners(html);
+        // Высота окна считается до загрузки картинок, из-за чего появлялся лишний скролл.
+        // Когда картинки догрузились — пересчитываем размер окна.
+        const root = html[0] ?? html;
+        const pending = [...root.querySelectorAll("img")].filter(img => !img.complete);
+        if (!pending.length) return;
+        let left = pending.length;
+        const refit = () => {
+            left -= 1;
+            if (left <= 0 && this.rendered) this.setPosition({ height: "auto" });
+        };
+        pending.forEach(img => {
+            img.addEventListener("load", refit, { once: true });
+            img.addEventListener("error", refit, { once: true });
+        });
+    }
+
     async getData() {
         const config = this.document.getFlag(MODULE_ID, "config") || {};
         return { docName: config.customTitle || this.document.name || enigmaLocalize("ENIGMA.DefaultPuzzleHeader") };
