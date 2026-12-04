@@ -32,7 +32,7 @@
     <h3>{{labels.puzzleSection}}</h3>
 
     {{#each inputs as |input|}}
-        <div class="form-group">
+        <div class="form-group {{#if (eq input.type 'textarea')}}stacked{{/if}}">
             <label>{{input.label}}</label>
             {{#if (eq input.type 'text')}}<input type="text" name="{{input.name}}" value="{{input.value}}">{{/if}}
             {{#if (eq input.type 'select')}}
@@ -40,6 +40,7 @@
                     {{#each input.options as |opt|}}<option value="{{opt.value}}" {{#if opt.selected}}selected{{/if}}>{{opt.label}}</option>{{/each}}
                 </select>
             {{/if}}
+            {{#if (eq input.type 'textarea')}}<textarea name="{{input.name}}" rows="{{#if input.rows}}{{input.rows}}{{else}}4{{/if}}">{{input.value}}</textarea>{{/if}}
             {{#if (eq input.type 'checkbox')}}<input type="checkbox" name="{{input.name}}" {{checked input.checked}}>{{/if}}
             {{#if (eq input.type 'number')}}<input type="number" name="{{input.name}}" value="{{input.value}}" min="{{input.min}}" max="{{input.max}}">{{/if}}
             {{#if (eq input.type 'filepicker')}}

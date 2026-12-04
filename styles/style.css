@@ -434,3 +434,51 @@
 .scale-pool-item { display: flex; align-items: center; gap: 2px; }
 .scale-put { width: 26px; height: 26px; padding: 0; line-height: 1; }
 .scale-clear { width: auto; flex: 0 0 auto; }
+
+/* ==========================================
+   18. АЛХИМИЯ (Alchemy)
+========================================== */
+.alchemy-warning { color: #8b1a1a; font-weight: bold; }
+.alchemy-table { padding: 14px; border-radius: 8px; background: rgba(40, 30, 22, 0.12); background-size: cover; background-position: center; }
+.alchemy-shelf { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 10px 8px 6px; margin-bottom: 8px; border-bottom: 8px solid #6b4a2b; border-radius: 4px; }
+.alchemy-reagent { width: 78px; height: auto; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; background: none; border: none; box-shadow: none; cursor: pointer; transition: transform 0.15s ease; }
+.alchemy-reagent:hover:not([disabled]) { transform: translateY(-4px); }
+.alchemy-reagent[disabled] { opacity: 0.5; cursor: default; }
+.alchemy-reagent img { width: 44px; height: 56px; object-fit: contain; border: none; }
+.alchemy-flask { width: 40px; height: 56px; }
+.alchemy-flask .glass { fill: rgba(220, 235, 240, 0.35); stroke: #3d3a36; stroke-width: 1.5; }
+.alchemy-flask .cork { fill: #8a6a44; }
+.alchemy-reagent-name { font-size: 11px; line-height: 1.1; color: #2b1d12; text-align: center; }
+
+.alchemy-cauldron-wrap { position: relative; width: 220px; margin: 0 auto; }
+.alchemy-cauldron { width: 220px; height: 187px; display: block; }
+.alchemy-cauldron .pot { fill: #2b2b2e; stroke: #111; stroke-width: 2; }
+.alchemy-cauldron .rim, .alchemy-cauldron .rim-back { fill: none; stroke: #4a4a50; stroke-width: 6; }
+.alchemy-cauldron .rim-back { fill: #151517; }
+.alchemy-cauldron .leg { fill: #1d1d20; }
+.alchemy-cauldron .liquid, .alchemy-cauldron .liquid-body { transition: fill 0.8s ease, y 0.6s ease, cy 0.6s ease; }
+.alchemy-cauldron .liquid-body { filter: brightness(0.7); }
+.alchemy-cauldron .bubbles circle { opacity: 0; }
+.alchemy-cauldron-wrap.heated .bubbles circle { animation: alchemy-bubble 1.6s infinite ease-in; filter: brightness(1.4); }
+.alchemy-cauldron-wrap.heated .bubbles circle:nth-child(2) { animation-delay: 0.5s; }
+.alchemy-cauldron-wrap.heated .bubbles circle:nth-child(3) { animation-delay: 1s; }
+@keyframes alchemy-bubble { 0% { opacity: 0; transform: translateY(6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+.alchemy-cauldron-wrap.stirred .liquid { animation: alchemy-swirl 1.2s ease-in-out 2; transform-origin: 100px 80px; }
+@keyframes alchemy-swirl { 50% { transform: scaleX(0.9) skewX(8deg); } }
+.alchemy-fire { position: absolute; left: 50%; bottom: -2px; width: 90px; height: 18px; transform: translateX(-50%); border-radius: 50% 50% 0 0; opacity: 0; transition: opacity 0.5s ease; background: radial-gradient(ellipse at bottom, #ffd15c, #ff7a1a 45%, transparent 70%); }
+.alchemy-cauldron-wrap.heated .alchemy-fire { opacity: 1; animation: alchemy-flicker 0.4s infinite alternate; }
+@keyframes alchemy-flicker { to { transform: translateX(-50%) scaleY(1.25); } }
+.alchemy-smoke { position: absolute; left: 50%; top: 0; width: 120px; height: 60px; transform: translateX(-50%); pointer-events: none; }
+.alchemy-smoke span { position: absolute; bottom: 0; width: 34px; height: 34px; border-radius: 50%; opacity: 0; background: radial-gradient(circle, rgba(60, 55, 45, 0.8), transparent 70%); }
+.alchemy-cauldron-wrap.ruined .alchemy-smoke span { animation: alchemy-smoke 2.4s infinite ease-out; }
+.alchemy-cauldron-wrap.done .alchemy-smoke span { background: radial-gradient(circle, rgba(255, 240, 180, 0.9), transparent 70%); animation: alchemy-smoke 1.6s infinite ease-out; }
+.alchemy-smoke span:nth-child(1) { left: 10px; } .alchemy-smoke span:nth-child(2) { left: 44px; animation-delay: 0.7s !important; } .alchemy-smoke span:nth-child(3) { left: 78px; animation-delay: 1.4s !important; }
+@keyframes alchemy-smoke { 0% { opacity: 0; transform: translateY(20px) scale(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-40px) scale(1.6); } }
+
+.alchemy-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px 0; }
+.alchemy-controls button { width: auto; flex: 0 0 auto; padding: 0 12px; }
+.alchemy-log { min-height: 40px; padding: 8px 12px; text-align: left; background: rgba(255, 255, 255, 0.25); border-radius: 6px; font-size: 13px; }
+.alchemy-log ol { margin: 0; padding-left: 20px; columns: 2; }
+.alchemy-empty { font-style: italic; opacity: 0.7; }
+.alchemy-ruined { color: #6b1a1a; font-weight: bold; margin-bottom: 4px; }
+.alchemy-result { color: #4b2a7a; font-weight: bold; font-size: 15px; margin-bottom: 4px; }

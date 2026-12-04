@@ -18,7 +18,8 @@ export const PUZZLE_REGISTRY = {
     "mosaic-note": { file: "MosaicNotePuzzle.js", className: "MosaicNotePuzzle" },
     "lockpick-puzzle": { file: "LockpickPuzzle.js", className: "LockpickPuzzle" },
     "cipher-puzzle": { file: "CipherPuzzle.js", className: "CipherPuzzle" },
-    "scale-puzzle": { file: "ScalePuzzle.js", className: "ScalePuzzle" }
+    "scale-puzzle": { file: "ScalePuzzle.js", className: "ScalePuzzle" },
+    "alchemy-puzzle": { file: "AlchemyPuzzle.js", className: "AlchemyPuzzle" }
 };
 
 export const PUZZLE_TYPES = Object.keys(PUZZLE_REGISTRY);

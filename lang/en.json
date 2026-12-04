@@ -41,7 +41,8 @@
             "mosaic-note": "Mosaic / Shards / Torn Note",
             "lockpick-puzzle": "Lockpicking (Pins)",
             "cipher-puzzle": "Cipher",
-            "scale-puzzle": "Scales"
+            "scale-puzzle": "Scales",
+            "alchemy-puzzle": "Alchemy (Cauldron)"
         },
         "ItemLock": {
             "SlotCount": "Number of slots (1-5)",
@@ -196,6 +197,29 @@
             "Clear": "Clear",
             "ToLeft": "To the left pan",
             "ToRight": "To the right pan"
+        },
+        "AlchemyPuzzle": {
+            "Reagents": "Reagents",
+            "ReagentsHint": "One per line: Name | #color | image. Color and image are optional. Decoy reagents that are not in the recipe are allowed.",
+            "Recipe": "Recipe",
+            "RecipeHint": "One step per line: a reagent name or an action — grind, stir, heat. Repeats: \"Salamander blood x2\".",
+            "OrderMatters": "Order matters",
+            "InstantFail": "Mistakes show immediately (otherwise only at the end)",
+            "ShowAllActions": "Show all actions (not only those in the recipe)",
+            "ResultName": "Result name (e.g. Potion of Invisibility)",
+            "ResultColor": "Finished potion colour (#hex)",
+            "AddSound": "Reagent sound",
+            "BgImg": "Table background",
+            "UnknownSteps": "GM only: the recipe has steps that match no reagent: {list}",
+            "Action_stir": "Stir",
+            "Action_heat": "Heat",
+            "Action_grind": "Grind",
+            "Btn_stir": "Stir",
+            "Btn_heat": "Heat",
+            "Btn_grind": "Grind",
+            "Pour": "Pour out",
+            "RuinedText": "The potion is ruined. Pour it out and start again.",
+            "EmptyLog": "The cauldron is empty."
         }
     }
 }
