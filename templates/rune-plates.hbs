@@ -1,0 +1,18 @@
+<div class="puzzle-inner-content">
+    <h1>{{docName}}</h1>
+    {{#if description}}<p class="enigma-desc">{{{description}}}</p>{{/if}}
+
+    <div class="rune-floor {{#if solved}}solved{{/if}}" {{#if bgImg}}style="background-image: url('{{{bgImg}}}');"{{/if}}>
+        <div class="rune-grid" style="grid-template-columns: repeat({{size}}, {{cell}}px); grid-auto-rows: {{cell}}px;">
+            {{#each plates as |p|}}
+                <div class="rune-plate {{#if p.on}}on{{/if}}" data-i="{{p.i}}"><span>{{p.rune}}</span></div>
+            {{/each}}
+        </div>
+    </div>
+
+    <div class="rune-controls">
+        <span class="rune-hint">{{t.hint}}</span>
+        {{#if showMoves}}<span class="rune-moves">{{moves}}</span>{{/if}}
+        <button type="button" class="rune-reset"><i class="fas fa-undo"></i> {{t.reset}}</button>
+    </div>
+</div>

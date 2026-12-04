@@ -22,7 +22,9 @@ export const PUZZLE_REGISTRY = {
     "alchemy-puzzle": { file: "AlchemyPuzzle.js", className: "AlchemyPuzzle" },
     "star-map": { file: "StarMapPuzzle.js", className: "StarMapPuzzle" },
     "logic-grid": { file: "LogicGridPuzzle.js", className: "LogicGridPuzzle" },
-    "music-box": { file: "MusicBoxPuzzle.js", className: "MusicBoxPuzzle" }
+    "music-box": { file: "MusicBoxPuzzle.js", className: "MusicBoxPuzzle" },
+    "rune-plates": { file: "RunePlatesPuzzle.js", className: "RunePlatesPuzzle" },
+    "spot-difference": { file: "SpotDifferencePuzzle.js", className: "SpotDifferencePuzzle" }
 };
 
 export const PUZZLE_TYPES = Object.keys(PUZZLE_REGISTRY);

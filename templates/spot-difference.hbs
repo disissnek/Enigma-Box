@@ -1,0 +1,43 @@
+<div class="puzzle-inner-content">
+    <h1>{{docName}}</h1>
+    {{#if description}}<p class="enigma-desc">{{{description}}}</p>{{/if}}
+    {{#if gmWarning}}<p class="enigma-gm-note warn"><i class="fas fa-exclamation-triangle"></i> {{gmWarning}}</p>{{/if}}
+    {{#if gmInfo}}<p class="enigma-gm-note"><i class="fas fa-eye"></i> {{gmInfo}}</p>{{/if}}
+
+    {{#if noImage}}
+        <p class="spot-noimage">{{t.noImage}}</p>
+    {{else}}
+        <div class="spot-images {{#if twoImages}}two{{/if}} {{#if editing}}editing{{/if}}">
+            <div class="spot-image" data-side="a">
+                <img src="{{{imageA}}}" draggable="false">
+                {{#each zones as |z|}}
+                    {{#if z.show}}<div class="spot-zone {{#if z.found}}found{{/if}}" data-i="{{z.i}}" style="left: {{z.x}}%; top: {{z.y}}%; width: calc({{z.r}}% * 2);"><span>{{z.label}}</span></div>{{/if}}
+                {{/each}}
+            </div>
+            {{#if twoImages}}
+                <div class="spot-image" data-side="b">
+                    <img src="{{{imageB}}}" draggable="false">
+                    {{#each zones as |z|}}
+                        {{#if z.show}}<div class="spot-zone {{#if z.found}}found{{/if}}" data-i="{{z.i}}" style="left: {{z.x}}%; top: {{z.y}}%; width: calc({{z.r}}% * 2);"><span>{{z.label}}</span></div>{{/if}}
+                    {{/each}}
+                </div>
+            {{/if}}
+        </div>
+    {{/if}}
+
+    {{#if showList}}
+        <ul class="spot-list">
+            {{#each list as |item|}}<li class="{{#if item.found}}found{{/if}}">{{item.label}}</li>{{/each}}
+        </ul>
+    {{/if}}
+
+    <div class="spot-controls">
+        <span class="spot-counter">{{counter}}</span>
+        {{#if mistakes}}<span class="spot-mistakes">{{mistakes}}</span>{{/if}}
+        {{#if editing}}<span class="spot-edit-hint">{{t.editHint}}</span>{{/if}}
+        {{#if isGM}}
+            <button type="button" class="spot-reset"><i class="fas fa-undo"></i> {{t.reset}}</button>
+            <button type="button" class="spot-edit {{#if editing}}active{{/if}}"><i class="fas fa-draw-polygon"></i> {{t.edit}}</button>
+        {{/if}}
+    </div>
+</div>

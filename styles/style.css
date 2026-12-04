@@ -605,3 +605,51 @@
 .mb-controls { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 10px; }
 .mb-hint { flex: 1 1 auto; font-size: 12px; font-style: italic; opacity: 0.75; text-align: left; }
 .mb-controls button { width: auto; flex: 0 0 auto; }
+
+/* ==========================================
+   22. РУНИЧЕСКИЕ ПЛИТЫ (Rune Plates)
+========================================== */
+.rune-floor { display: flex; justify-content: center; padding: 18px; border-radius: 10px; background: radial-gradient(circle at 50% 40%, #3b3a38, #1a1918 80%); background-size: cover; background-position: center; border: 3px solid #4a3d2b; box-shadow: inset 0 0 30px #000; }
+.rune-grid { display: grid; gap: 8px; }
+.rune-plate { display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; border-radius: 8px;
+    background: linear-gradient(145deg, #5d5a55, #3a3835 60%, #2c2a28); box-shadow: inset 2px 2px 3px rgba(255, 255, 255, 0.12), inset -3px -3px 5px rgba(0, 0, 0, 0.6), 0 3px 5px rgba(0, 0, 0, 0.6);
+    transition: transform 0.08s ease, box-shadow 0.3s ease; }
+.rune-plate:active { transform: translateY(2px) scale(0.98); }
+.rune-plate span { font-size: 34px; line-height: 1; color: #1c1b1a; text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.12), -1px -1px 0 rgba(0, 0, 0, 0.6); transition: color 0.35s ease, text-shadow 0.35s ease; }
+.rune-plate.on { box-shadow: inset 2px 2px 3px rgba(255, 255, 255, 0.12), inset -3px -3px 5px rgba(0, 0, 0, 0.6), 0 0 14px rgba(90, 200, 255, 0.45); }
+.rune-plate.on span { color: #bff0ff; text-shadow: 0 0 6px #5ac8ff, 0 0 16px #2a8cd8; }
+.rune-floor.solved .rune-plate.on span { color: #fff2c4; text-shadow: 0 0 8px #ffcf5a, 0 0 20px #e89a2a; }
+.rune-controls { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.rune-hint { flex: 1 1 auto; font-size: 12px; font-style: italic; opacity: 0.75; text-align: left; }
+.rune-moves { font-weight: bold; white-space: nowrap; }
+.rune-controls button { width: auto; flex: 0 0 auto; }
+
+/* ==========================================
+   23. ПОРТРЕТЫ С ИЗЪЯНОМ (Spot the Difference)
+========================================== */
+.spot-noimage { padding: 30px; font-style: italic; opacity: 0.7; }
+.spot-images { display: flex; gap: 12px; justify-content: center; }
+.spot-image { position: relative; flex: 1 1 0; max-width: 100%; line-height: 0; cursor: crosshair; user-select: none; border: 6px solid #5c4a30; border-radius: 4px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5), inset 0 0 0 2px #c9a24e; background: #2a2622; }
+.spot-images.editing .spot-image { cursor: copy; outline: 2px dashed #d4a94a; }
+.spot-image img { width: 100%; height: auto; border: none; display: block; pointer-events: none; }
+.spot-zone { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; border: 3px solid #e2483d; box-shadow: 0 0 6px rgba(0, 0, 0, 0.7), inset 0 0 6px rgba(0, 0, 0, 0.4); pointer-events: none; }
+.spot-zone.found { animation: spot-pop 0.35s ease-out; }
+.spot-zone span { display: none; }
+.spot-images.editing .spot-zone { pointer-events: auto; cursor: pointer; border-style: dashed; border-color: #ffd36b; background: rgba(255, 211, 107, 0.15); }
+.spot-images.editing .spot-zone span { display: block; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 11px; line-height: 1.1; font-weight: bold; color: #fff; text-shadow: 0 1px 2px #000; white-space: nowrap; }
+@keyframes spot-pop { 0% { transform: translate(-50%, -50%) scale(1.6); opacity: 0; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+.spot-miss { position: absolute; width: 24px; height: 24px; transform: translate(-50%, -50%); pointer-events: none; animation: spot-miss 0.7s ease-out forwards; }
+.spot-miss::before, .spot-miss::after { content: ""; position: absolute; left: 50%; top: 0; width: 4px; height: 100%; margin-left: -2px; background: #e2483d; border-radius: 2px; box-shadow: 0 0 4px #000; }
+.spot-miss::before { transform: rotate(45deg); }
+.spot-miss::after { transform: rotate(-45deg); }
+@keyframes spot-miss { 0% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); } }
+.spot-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin: 10px 0 0; padding: 8px 12px; list-style: none; background: rgba(255, 250, 235, 0.6); border: 1px solid #8a6d45; border-radius: 4px; }
+.spot-list li { font-weight: bold; color: #2b1d12; }
+.spot-list li.found { text-decoration: line-through; opacity: 0.45; }
+.spot-controls { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.spot-counter { font-weight: bold; white-space: nowrap; }
+.spot-mistakes { color: #8b1a1a; white-space: nowrap; }
+.spot-edit-hint { flex: 1 1 auto; font-size: 12px; font-style: italic; opacity: 0.8; text-align: left; }
+.spot-controls button { width: auto; flex: 0 0 auto; margin-left: auto; }
+.spot-controls button + button { margin-left: 0; }
+.spot-edit.active { background: #d4a94a; color: #2b1d12; }

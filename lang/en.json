@@ -45,7 +45,9 @@
             "alchemy-puzzle": "Alchemy (Cauldron)",
             "star-map": "Star Map",
             "logic-grid": "Logic Grid",
-            "music-box": "Music Box"
+            "music-box": "Music Box",
+            "rune-plates": "Rune Plates",
+            "spot-difference": "Flawed Portraits (differences / hidden objects)"
         },
         "ItemLock": {
             "SlotCount": "Number of slots (1-5)",
@@ -310,6 +312,44 @@
             "Clear": "Remove pins",
             "Hint": "Click to place or remove a pin. \"Wind up\" plays what you have."
         },
-        "Lang": "en"
+        "Lang": "en",
+        "RunePlatesPuzzle": {
+            "Difficulty": "Difficulty",
+            "Easy": "Easy (3×3)",
+            "Medium": "Medium (4×4)",
+            "Hard": "Hard (5×5)",
+            "Pattern": "Which plates toggle",
+            "Cross": "The pressed one and side neighbours",
+            "Diagonal": "The pressed one and diagonal neighbours",
+            "Row": "The whole row and column",
+            "ShowMoves": "Show move counter",
+            "Sound": "Plate sound",
+            "BgImg": "Floor background",
+            "Moves": "Moves: {n}",
+            "Reset": "Start over",
+            "Hint_cross": "A plate toggles itself and its side neighbours. Light every rune.",
+            "Hint_diagonal": "A plate toggles itself and its diagonal neighbours. Light every rune.",
+            "Hint_row": "A plate toggles its whole row and column. Light every rune."
+        },
+        "SpotDifferencePuzzle": {
+            "Mode": "Mode",
+            "ModeDifferences": "Spot the differences (two images)",
+            "ModeHidden": "Find the objects (one image)",
+            "ImageA": "Image (original)",
+            "ImageB": "Altered image (differences mode)",
+            "Items": "What to find (objects mode)",
+            "ItemsHint": "One object per line, in the same order you mark the zones.",
+            "MaxMistakes": "Miss limit (0 = unlimited)",
+            "NoZones": "GM only: no zones marked yet. Press \"Mark zones\" and click the image.",
+            "ItemsMismatch": "GM only: {items} objects listed, {zones} zones marked.",
+            "NoImage": "Choose an image in the puzzle settings.",
+            "Counter": "Found: {n} of {total}",
+            "Mistakes": "Misses: {n} / {max}",
+            "TooMany": "Too many misses — start over.",
+            "Edit": "Mark zones",
+            "EditDone": "Done",
+            "EditHint": "Click to add a zone, scroll over a zone to resize, right-click to delete.",
+            "Reset": "Reset finds"
+        }
     }
 }
