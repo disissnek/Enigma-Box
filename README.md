@@ -7,7 +7,7 @@
 
 ## ✨ Features
 
-* **19 unique puzzle types:** From classic combination locks and levers to musical sequences and light mirrors.
+* **26 unique puzzle types:** From classic combination locks and levers to musical sequences and light mirrors.
 * **Deep customization:** Upload your own background images, textures, and sounds.
 * **Monk's Active Tile Triggers (MATT) Integration:** Full support for multi-step quests and "smart pause" triggers.
 * **Localization:** Built-in support for English and Russian languages (with the ability to force the module language independently of the system language).
@@ -26,7 +26,7 @@
 
 ## 🧩 Available Puzzles
 
-The module includes 19 fully customizable mechanics:
+The module includes 26 fully customizable mechanics:
 
  1. **Item Slots:** Requires placing correct items from the inventory.
  2. **Fresco (Rotating Rings):** A classic puzzle with rotating discs.
@@ -47,6 +47,13 @@ The module includes 19 fully customizable mechanics:
 17. **Scales:** Balance the scales using all the weights — the markings on them don't always tell the truth.
 18. **Alchemy:** Brew a potion in a cauldron by following a recipe: reagents, order, grinding, stirring and heating.
 19. **Star Map:** Find a constellation among false stars and connect it with lines (built-in or custom constellations).
+20. **Logic Grid:** Place people and items by a list of clues — a classic detective deduction puzzle.
+21. **Music Box:** Set pins on a drum so it plays a melody the players heard elsewhere.
+22. **Flawed Portraits:** Spot the differences between two pictures or find hidden objects (the GM marks zones right in the window).
+23. **Rune Plates:** Each plate toggles its neighbours — light every rune (custom images supported).
+24. **Sliding Tiles:** The classic 15-puzzle with any picture.
+25. **Tangram:** Build a silhouette from seven pieces; any valid arrangement counts, and the GM can record custom figures.
+26. **Gears:** Place gears on axles so the driver turns the target; optional phase mode with coloured gears in a secret order.
 
 ## ⚙️ Core Mechanics and Setup
 
@@ -87,7 +94,7 @@ If you encounter a bug or have ideas for new puzzles, please open an Issue in th
 
 ## ✨ Особенности
 
-* **19 видов уникальных головоломок:** от классических кодовых замков и рычагов до музыкальных секвенций и световых зеркал.
+* **26 видов уникальных головоломок:** от классических кодовых замков и рычагов до музыкальных секвенций и световых зеркал.
 * **Глубокая кастомизация:** загружайте собственные фоновые изображения, текстуры и звуки.
 * **Интеграция с Monk's Active Tile Triggers (MATT):** полная поддержка многоступенчатых квестов и триггеров с "умной паузой".
 * **Локализация:** Встроенная поддержка русского и английского языков (с возможностью принудительного переключения языка модуля независимо от языка системы).
@@ -106,7 +113,7 @@ If you encounter a bug or have ideas for new puzzles, please open an Issue in th
 
 ## 🧩 Доступные загадки
 
-Модуль включает 19 полностью настраиваемых механик:
+Модуль включает 26 полностью настраиваемых механик:
 
  1. **Слоты для предметов:** требует поместить правильные предметы из инвентаря.
  2. **Фреска (Вращение колец):** классическая загадка с вращающимися дисками.
@@ -127,6 +134,13 @@ If you encounter a bug or have ideas for new puzzles, please open an Issue in th
 17. **Весы:** уравновесьте весы, использовав все гири — надписи на них не всегда говорят правду.
 18. **Алхимия:** сварите зелье в котле по рецепту: реагенты, порядок, растолочь, помешать, нагреть.
 19. **Звёздная карта:** найдите созвездие среди ложных звёзд и соедините его линиями (готовые или свои созвездия).
+20. **Логическая таблица:** расставьте людей и предметы по местам по списку улик — классическая детективная задача.
+21. **Музыкальная шкатулка:** расставьте штифты на барабане, чтобы прозвучала мелодия, услышанная где-то в игре.
+22. **Портреты с изъяном:** найдите отличия между двумя картинами или спрятанные предметы (зоны ГМ отмечает прямо в окне).
+23. **Рунические плиты:** каждая плита переключает соседние — зажгите все руны (можно свои картинки).
+24. **Сдвижные плитки:** классические «пятнашки» с любой картинкой.
+25. **Танграм:** сложите силуэт из семи деталей; засчитывается любая верная раскладка, ГМ может записывать свои фигуры.
+26. **Шестерёнки:** расставьте шестерни на оси, чтобы ведущая провернула ведомую; есть режим фаз с цветными шестернями в тайном порядке.
 
 ## ⚙️ Базовая механика и настройка
 
