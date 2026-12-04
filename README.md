@@ -7,7 +7,7 @@
 
 ## ✨ Features
 
-* **12 unique puzzle types:** From classic combination locks and levers to musical sequences and light mirrors.
+* **19 unique puzzle types:** From classic combination locks and levers to musical sequences and light mirrors.
 * **Deep customization:** Upload your own background images, textures, and sounds.
 * **Monk's Active Tile Triggers (MATT) Integration:** Full support for multi-step quests and "smart pause" triggers.
 * **Localization:** Built-in support for English and Russian languages (with the ability to force the module language independently of the system language).
@@ -26,7 +26,7 @@
 
 ## 🧩 Available Puzzles
 
-The module includes 12 fully customizable mechanics:
+The module includes 19 fully customizable mechanics:
 
  1. **Item Slots:** Requires placing correct items from the inventory.
  2. **Fresco (Rotating Rings):** A classic puzzle with rotating discs.
@@ -40,6 +40,13 @@ The module includes 12 fully customizable mechanics:
 10. **Numeric Keypad:** A classic dial with buttons.
 11. **Password Panel:** A text input field with case sensitivity support.
 12. **Light Mirrors:** Place mirrors on a grid to guide a beam from source to receiver.
+13. **Pipes:** Rotate pipes to lead water from the valve to the drain without a single leak (three difficulty levels, a new field every time).
+14. **Mosaic / Shards / Torn Note:** Reassemble a broken picture from realistic glass, stone or torn-paper pieces by dragging them into place.
+15. **Lockpicking:** Raise spring-loaded pins of different lengths to the shear line; regular pins push their neighbours.
+16. **Cipher:** Decode a phrase where every letter is replaced by a symbol or a custom image.
+17. **Scales:** Balance the scales using all the weights — the markings on them don't always tell the truth.
+18. **Alchemy:** Brew a potion in a cauldron by following a recipe: reagents, order, grinding, stirring and heating.
+19. **Star Map:** Find a constellation among false stars and connect it with lines (built-in or custom constellations).
 
 ## ⚙️ Core Mechanics and Setup
 
@@ -80,7 +87,7 @@ If you encounter a bug or have ideas for new puzzles, please open an Issue in th
 
 ## ✨ Особенности
 
-* **12 видов уникальных головоломок:** от классических кодовых замков и рычагов до музыкальных секвенций и световых зеркал.
+* **19 видов уникальных головоломок:** от классических кодовых замков и рычагов до музыкальных секвенций и световых зеркал.
 * **Глубокая кастомизация:** загружайте собственные фоновые изображения, текстуры и звуки.
 * **Интеграция с Monk's Active Tile Triggers (MATT):** полная поддержка многоступенчатых квестов и триггеров с "умной паузой".
 * **Локализация:** Встроенная поддержка русского и английского языков (с возможностью принудительного переключения языка модуля независимо от языка системы).
@@ -99,7 +106,7 @@ If you encounter a bug or have ideas for new puzzles, please open an Issue in th
 
 ## 🧩 Доступные загадки
 
-Модуль включает 12 полностью настраиваемых механик:
+Модуль включает 19 полностью настраиваемых механик:
 
  1. **Слоты для предметов:** требует поместить правильные предметы из инвентаря.
  2. **Фреска (Вращение колец):** классическая загадка с вращающимися дисками.
@@ -113,6 +120,13 @@ If you encounter a bug or have ideas for new puzzles, please open an Issue in th
 10. **Кодовая панель:** классический циферблат с кнопками.
 11. **Пароль:** текстовое поле ввода с поддержкой регистра.
 12. **Световые зеркала:** расставьте зеркала на сетке, чтобы провести луч от источника к приемнику.
+13. **Трубы:** поворачивайте трубы, чтобы вода дошла от вентиля до слива и нигде не протекала (три уровня сложности, каждый раз новое поле).
+14. **Мозаика / осколки / рваная записка:** соберите разбитую картинку из реалистичных осколков стекла, камня или клочков бумаги, перетаскивая их на место.
+15. **Взлом замка:** выведите подпружиненные штифты разной длины на линию среза; обычные штифты толкают соседей.
+16. **Дешифровка:** разгадайте фразу, где каждая буква заменена символом или своей картинкой.
+17. **Весы:** уравновесьте весы, использовав все гири — надписи на них не всегда говорят правду.
+18. **Алхимия:** сварите зелье в котле по рецепту: реагенты, порядок, растолочь, помешать, нагреть.
+19. **Звёздная карта:** найдите созвездие среди ложных звёзд и соедините его линиями (готовые или свои созвездия).
 
 ## ⚙️ Базовая механика и настройка
 
