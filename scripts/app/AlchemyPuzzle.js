@@ -7,6 +7,11 @@ const ACTIONS = {
     heat: ["нагреть", "подогреть", "heat"],
     grind: ["растолочь", "истолочь", "grind"]
 };
+const VESSELS = {
+    "склянка": "flask", "колба": "flask", "flask": "flask",
+    "банка": "jar", "jar": "jar",
+    "мешочек": "pouch", "мешок": "pouch", "pouch": "pouch"
+};
 const RUINED_COLOR = "#3b3426";
 const EMPTY_COLOR = "#2f4a5a";
 
@@ -38,7 +43,7 @@ export class AlchemyPuzzle extends BasePuzzleLock {
                 {
                     name: "reagents", label: "ENIGMA.AlchemyPuzzle.Reagents", type: "textarea", rows: 6,
                     hint: "ENIGMA.AlchemyPuzzle.ReagentsHint",
-                    value: "Лунный мох | #7fc8e8\nКровь саламандры | #c0392b\nКорень мандрагоры | #8a6d3b\nПепел феникса | #e67e22\nРоса с кладбища | #9b9bb5"
+                    value: "Лунный мох | #7fc8e8 | банка\nКровь саламандры | #c0392b\nКорень мандрагоры | #8a6d3b | мешочек\nПепел феникса | #e67e22 | банка\nРоса с кладбища | #9b9bb5"
                 },
                 {
                     name: "recipe", label: "ENIGMA.AlchemyPuzzle.Recipe", type: "textarea", rows: 5,
@@ -64,9 +69,13 @@ export class AlchemyPuzzle extends BasePuzzleLock {
         String(raw || "").split(/\n|;/).forEach(line => {
             const parts = line.split("|").map(s => s.trim());
             if (!parts[0]) return;
-            const color = parts.slice(1).find(p => hexToRgb(p)) || "#88aa66";
-            const img = parts.slice(1).find(p => /\.(png|jpe?g|webp|svg|gif)$/i.test(p)) || "";
-            list.push({ name: parts[0], key: norm(parts[0]), color, img });
+            const rest = parts.slice(1);
+            const color = rest.find(p => hexToRgb(p)) || "#88aa66";
+            const img = rest.find(p => /\.(png|jpe?g|webp|svg|gif)$/i.test(p)) || "";
+            // Сосуд: склянка (по умолчанию), банка — для сыпучего, мешочек — для трав и порошков.
+            const vesselWord = rest.map(norm).find(p => VESSELS[p]);
+            const vessel = vesselWord ? VESSELS[vesselWord] : "flask";
+            list.push({ name: parts[0], key: norm(parts[0]), color, img, vessel });
         });
         return list;
     }
@@ -163,7 +172,7 @@ export class AlchemyPuzzle extends BasePuzzleLock {
 
         data.description = this.config.description || "";
         data.bgImg = this.normalizeAssetPath(String(this.config.bgImg || "").trim());
-        data.reagents = s.reagents.map((r, i) => ({ ...r, index: i, img: r.img ? this.normalizeAssetPath(r.img.includes("/") ? r.img : `modules/enigma-box/img/${r.img}`) : "" }));
+        data.reagents = s.reagents.map((r, i) => ({ ...r, index: i, isFlask: r.vessel === "flask", isJar: r.vessel === "jar", isPouch: r.vessel === "pouch", img: r.img ? this.normalizeAssetPath(r.img.includes("/") ? r.img : `modules/enigma-box/img/${r.img}`) : "" }));
         data.liquid = st.done ? (String(this.config.resultColor || "").trim() || "#b06cff") : AlchemyPuzzle.liquidColor(s, st.steps, st.ruined);
         // Уровень жидкости растёт с каждым реагентом.
         const added = st.steps.filter(x => x.startsWith("r:")).length;

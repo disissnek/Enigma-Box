@@ -393,16 +393,24 @@
 /* ==========================================
    15. ВЗЛОМ ЗАМКА (Lockpick)
 ========================================== */
-.lockpick-board { display: inline-block; padding: 18px 24px; background: rgba(20, 18, 16, 0.88); background-size: cover; background-position: center; border: 2px solid #7c6238; border-radius: 8px; }
-.lockpick-pins { display: flex; gap: 14px; justify-content: center; }
+.lockpick-board { display: inline-block; padding: 18px 26px; background: rgba(20, 18, 16, 0.88); background-size: cover; background-position: center; border: 2px solid #7c6238; border-radius: 8px; }
+.lockpick-pins { display: flex; gap: 16px; justify-content: center; }
 .lockpick-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.lockpick-btn { width: 40px; height: 28px; line-height: 1; padding: 0; background: #3a2f24; color: #e8d9b0; border: 1px solid #7c6238; }
+.lockpick-btn { width: 40px; height: 28px; line-height: 1; padding: 0; background: rgba(40, 32, 24, 0.9); color: #e8d9b0; border: 1px solid #7c6238; }
 .lockpick-btn:hover { background: #5a4632; }
-.lockpick-track { position: relative; width: 34px; background: linear-gradient(90deg, #1c1916, #2c2722, #1c1916); border-radius: 6px; box-shadow: inset 0 0 8px #000; }
-.lockpick-line { position: absolute; left: -6px; right: -6px; height: 2px; background: #d4a94a; box-shadow: 0 0 6px #d4a94a; z-index: 2; }
-.lockpick-pin { position: absolute; left: 5px; width: 24px; height: 40px; border-radius: 5px; background: linear-gradient(90deg, #8c8f94, #d6d9de, #8c8f94); transition: top 0.15s ease; }
-.lockpick-pin.free { background: linear-gradient(90deg, #8a6a2c, #e2bd6a, #8a6a2c); }
-.lockpick-pin.aligned { box-shadow: 0 0 10px 2px #6fd36f; }
+.lockpick-track { position: relative; width: 36px; background: linear-gradient(90deg, #121110, #2a2622 40%, #2a2622 60%, #121110); border-radius: 18px 18px 6px 6px; box-shadow: inset 0 0 10px #000, 0 0 0 2px rgba(124, 98, 56, 0.7); }
+.lockpick-line { position: absolute; left: -10px; right: -10px; height: 2px; margin-top: -1px; background: #d4a94a; box-shadow: 0 0 6px #d4a94a; z-index: 3; pointer-events: none; }
+.lockpick-spring { position: absolute; top: 2px; left: 8px; width: 20px; overflow: visible; transition: height 0.15s ease; }
+.lockpick-spring polyline { fill: none; stroke: #b9bcc2; stroke-width: 2.2; vector-effect: non-scaling-stroke; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #000); }
+.lockpick-pin { position: absolute; left: 7px; width: 22px; border-radius: 4px 4px 11px 11px / 4px 4px 14px 14px; background: linear-gradient(90deg, #6f7378 0%, #d9dce0 35%, #f2f3f5 45%, #9a9ea4 75%, #5f6368 100%); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.7); transition: top 0.15s ease; z-index: 2; }
+.lockpick-pin::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 6px; border-radius: 4px 4px 0 0; background: rgba(0, 0, 0, 0.25); }
+.lockpick-pin.free { background: linear-gradient(90deg, #7a5a22 0%, #e2bd6a 35%, #f6dc9a 45%, #b38b3e 75%, #6d4f1c 100%); }
+.lockpick-mark { position: absolute; left: -3px; right: -3px; top: 50%; height: 2px; margin-top: -1px; background: #2a1a10; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4); }
+.lockpick-mark::before, .lockpick-mark::after { content: ""; position: absolute; top: -3px; border: 4px solid transparent; }
+.lockpick-mark::before { left: -4px; border-left-color: #2a1a10; }
+.lockpick-mark::after { right: -4px; border-right-color: #2a1a10; }
+.lockpick-pin.aligned { box-shadow: 0 0 10px 3px #6fd36f, 0 2px 4px rgba(0, 0, 0, 0.7); }
+.lockpick-pin.aligned .lockpick-mark { background: #2e7d32; }
 
 /* ==========================================
    16. ДЕШИФРОВКА (Cipher)
@@ -418,37 +426,59 @@
 /* ==========================================
    17. ВЕСЫ (Scale)
 ========================================== */
-.scale-stage { position: relative; height: 300px; margin: 0 auto 14px; background-size: cover; background-position: center; border-radius: 8px; overflow: hidden; }
-.scale-stand { position: absolute; left: 50%; top: 46px; bottom: 10px; width: 14px; transform: translateX(-50%); background: linear-gradient(90deg, #5a4128, #9a7446, #5a4128); border-radius: 4px; }
-.scale-stand::after { content: ""; position: absolute; bottom: 0; left: 50%; width: 120px; height: 14px; transform: translateX(-50%); background: #5a4128; border-radius: 6px; }
-.scale-beam { position: absolute; left: 50%; height: 10px; margin-top: -5px; background: linear-gradient(#b8924f, #7a5a2c); border-radius: 5px; transform-origin: center; transition: transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1); z-index: 2; }
-.scale-pivot { position: absolute; left: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; background: #d4a94a; border-radius: 50%; z-index: 3; }
-.scale-pan { position: absolute; width: 140px; transform: translateX(-50%); transition: top 0.6s cubic-bezier(0.3, 1.4, 0.5, 1); z-index: 1; }
-.scale-strings { height: 70px; margin: 0 auto; width: 100px; background: linear-gradient(to bottom right, transparent 49%, #4a3d31 50%, transparent 51%) left / 50% 100% no-repeat, linear-gradient(to bottom left, transparent 49%, #4a3d31 50%, transparent 51%) right / 50% 100% no-repeat; }
-.scale-dish { min-height: 44px; display: flex; flex-wrap: wrap-reverse; gap: 4px; justify-content: center; align-content: flex-start; padding: 6px; background: linear-gradient(#c9a25c, #8a6630); border-radius: 0 0 70px 70px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4); }
-.scale-sum { margin-top: 4px; font-size: 13px; font-weight: bold; }
-.scale-weight { min-width: 30px; height: 26px; padding: 0 6px; line-height: 24px; font-weight: bold; color: #f3e6c4; background: linear-gradient(#5b5f66, #33363b); border: 1px solid #1d1f22; border-radius: 4px 4px 8px 8px; }
-.scale-pan button.scale-weight { cursor: pointer; }
-.scale-weight.sample { background: linear-gradient(#7a3a2a, #4a1f15); }
-.scale-pool { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
-.scale-pool-item { display: flex; align-items: center; gap: 2px; }
-.scale-put { width: 26px; height: 26px; padding: 0; line-height: 1; }
-.scale-clear { width: auto; flex: 0 0 auto; }
+.scale-stage { position: relative; margin: 0 auto 12px; background-size: cover; background-position: center bottom; border-radius: 8px; overflow: hidden; box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.5); }
+.scale-stand, .scale-beam { position: absolute; border: none; max-width: none; pointer-events: none; }
+.scale-stand { z-index: 1; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.5)); }
+.scale-beam { z-index: 3; transition: transform 0.7s cubic-bezier(0.3, 1.35, 0.5, 1); filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5)); }
+.scale-pan { position: absolute; z-index: 4; transition: left 0.7s cubic-bezier(0.3, 1.35, 0.5, 1), top 0.7s cubic-bezier(0.3, 1.35, 0.5, 1); }
+.scale-pan img.scale-pan-back, .scale-pan img.scale-pan-front { position: absolute; inset: 0; width: 100%; height: 100%; border: none; max-width: none; pointer-events: none; }
+.scale-pan-back { filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5)); }
+.scale-pan-front { z-index: 2; }
+.scale-pan-load { position: absolute; left: 14%; right: 14%; z-index: 1; display: flex; justify-content: center; align-items: flex-end; gap: 2px; }
+.scale-weight { cursor: pointer; line-height: 0; }
+.scale-weight.sample { cursor: default; }
+.scale-weight img { border: none; max-width: none; filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.6)); }
+.scale-pan .scale-weight[data-id]:hover img { filter: drop-shadow(0 0 5px #f5d78e); }
+.scale-chip { display: inline-block; min-width: 30px; height: 30px; padding: 0 6px; line-height: 28px; font-weight: bold; color: #f3e6c4; background: linear-gradient(#5b5f66, #33363b); border: 1px solid #1d1f22; border-radius: 4px 4px 8px 8px; }
+.scale-chip.sample { background: linear-gradient(#7a3a2a, #4a1f15); }
+.scale-readout { position: absolute; bottom: 8px; padding: 2px 8px; font-size: 13px; font-weight: bold; color: #fff; text-shadow: 0 1px 2px #000; background: rgba(20, 14, 10, 0.6); border-radius: 4px; z-index: 5; }
+.scale-readout.left { left: 10px; }
+.scale-readout.right { right: 10px; }
+.scale-readout.target { left: 50%; transform: translateX(-50%); }
+.scale-pool { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: flex-end; }
+.scale-pool-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.scale-pool-weight img { border: none; max-width: none; filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.5)); }
+.scale-pool-btns { display: flex; gap: 2px; }
+.scale-put { width: 26px; height: 24px; padding: 0; line-height: 1; flex: 0 0 auto; }
+.scale-clear { width: auto; flex: 0 0 auto; align-self: center; }
 
 /* ==========================================
    18. АЛХИМИЯ (Alchemy)
 ========================================== */
 .alchemy-warning { color: #8b1a1a; font-weight: bold; }
 .alchemy-table { padding: 14px; border-radius: 8px; background: rgba(40, 30, 22, 0.12); background-size: cover; background-position: center; }
-.alchemy-shelf { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 10px 8px 6px; margin-bottom: 8px; border-bottom: 8px solid #6b4a2b; border-radius: 4px; }
-.alchemy-reagent { width: 78px; height: auto; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; background: none; border: none; box-shadow: none; cursor: pointer; transition: transform 0.15s ease; }
-.alchemy-reagent:hover:not([disabled]) { transform: translateY(-4px); }
-.alchemy-reagent[disabled] { opacity: 0.5; cursor: default; }
-.alchemy-reagent img { width: 44px; height: 56px; object-fit: contain; border: none; }
-.alchemy-flask { width: 40px; height: 56px; }
-.alchemy-flask .glass { fill: rgba(220, 235, 240, 0.35); stroke: #3d3a36; stroke-width: 1.5; }
-.alchemy-flask .cork { fill: #8a6a44; }
-.alchemy-reagent-name { font-size: 11px; line-height: 1.1; color: #2b1d12; text-align: center; }
+.alchemy-shelf { margin-bottom: 10px; }
+.alchemy-shelf-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 6px; padding: 0 8px; }
+.alchemy-board { height: 12px; margin: 0 4px; border-radius: 3px; background: linear-gradient(#9a6b3c, #5e3d1f); box-shadow: 0 4px 6px rgba(0, 0, 0, 0.45); }
+.alchemy-reagent { width: 84px; height: 100px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 4px; padding: 0; margin: 0; background: none; border: none; box-shadow: none; cursor: pointer; }
+.alchemy-reagent > svg, .alchemy-reagent > img { transition: transform 0.15s ease; transform-origin: bottom center; display: block; }
+.alchemy-reagent:hover:not([disabled]) > svg, .alchemy-reagent:hover:not([disabled]) > img { transform: translateY(-5px); }
+.alchemy-reagent[disabled] { cursor: default; }
+.alchemy-reagent[disabled] > svg, .alchemy-reagent[disabled] > img { opacity: 0.55; }
+.alchemy-reagent img { max-width: 60px; height: 58px; object-fit: contain; object-position: bottom; border: none; }
+.alchemy-vessel { height: 58px; filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.5)); }
+.alchemy-vessel.flask { width: 42px; }
+.alchemy-vessel.jar { width: 52px; height: 54px; }
+.alchemy-vessel.pouch { width: 50px; height: 52px; }
+.alchemy-vessel .glass { fill: rgba(220, 235, 240, 0.35); stroke: #3d3a36; stroke-width: 1.5; }
+.alchemy-vessel .cork { fill: #8a6a44; }
+.alchemy-vessel .lid { fill: #6b4a2b; stroke: #3a2614; stroke-width: 1; }
+.alchemy-vessel .neck { fill: rgba(220, 235, 240, 0.35); stroke: #3d3a36; stroke-width: 1; }
+.alchemy-vessel .grain { opacity: 0.9; }
+.alchemy-vessel .shine { fill: rgba(255, 255, 255, 0.35); }
+.alchemy-vessel .cloth { stroke: rgba(0, 0, 0, 0.55); stroke-width: 1.2; filter: saturate(0.6) brightness(0.85); }
+.alchemy-vessel .string { fill: none; stroke: #3a2614; stroke-width: 2.4; }
+.alchemy-reagent-name { display: block; max-width: 84px; padding: 2px 6px; font-size: 11px; line-height: 1.15; font-weight: bold; color: #fff; text-align: center; text-shadow: 0 1px 2px #000; background: rgba(20, 14, 10, 0.65); border-radius: 4px; }
 
 .alchemy-cauldron-wrap { position: relative; width: 220px; margin: 0 auto; }
 .alchemy-cauldron { width: 220px; height: 187px; display: block; }

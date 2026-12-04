@@ -48,13 +48,31 @@ export class PipePuzzle extends BasePuzzleLock {
                     ]
                 },
                 { name: "pipeSound", label: "ENIGMA.PipePuzzle.Sound", type: "audiopicker", value: "modules/enigma-box/sounds/metal_move01.wav" },
-                { name: "backImg", label: "ENIGMA.PipePuzzle.BackImg", type: "filepicker", value: "", hint: "ENIGMA.PipePuzzle.ImgHint" },
-                { name: "startImg", label: "ENIGMA.PipePuzzle.StartImg", type: "filepicker", value: "" },
-                { name: "finImg", label: "ENIGMA.PipePuzzle.FinImg", type: "filepicker", value: "" },
-                { name: "pipe1Img", label: "ENIGMA.PipePuzzle.Pipe1Img", type: "filepicker", value: "" },
-                { name: "pipe2Img", label: "ENIGMA.PipePuzzle.Pipe2Img", type: "filepicker", value: "" },
-                { name: "pipe3Img", label: "ENIGMA.PipePuzzle.Pipe3Img", type: "filepicker", value: "" },
-                { name: "pipe4Img", label: "ENIGMA.PipePuzzle.Pipe4Img", type: "filepicker", value: "" }
+                { name: "backImg", label: "ENIGMA.PipePuzzle.BackImg", type: "filepicker", value: "modules/enigma-box/img/pipeback.jpg", hint: "ENIGMA.PipePuzzle.ImgHint" },
+                { name: "startImg", label: "ENIGMA.PipePuzzle.StartImg", type: "filepicker", value: "modules/enigma-box/img/pipestart.jpg" },
+                { name: "finImg", label: "ENIGMA.PipePuzzle.FinImg", type: "filepicker", value: "modules/enigma-box/img/pipefin.jpg" },
+                { name: "pipe1Img", label: "ENIGMA.PipePuzzle.Pipe1Img", type: "filepicker", value: "modules/enigma-box/img/pipe1.jpg" },
+                {
+                    name: "pipe1Dir", label: "ENIGMA.PipePuzzle.DrawnAs", type: "select", value: "1",
+                    options: [{ value: "0", label: "ENIGMA.PipePuzzle.StraightV" }, { value: "1", label: "ENIGMA.PipePuzzle.StraightH" }]
+                },
+                { name: "pipe2Img", label: "ENIGMA.PipePuzzle.Pipe2Img", type: "filepicker", value: "modules/enigma-box/img/pipe2.jpg" },
+                {
+                    name: "pipe2Dir", label: "ENIGMA.PipePuzzle.DrawnAs", type: "select", value: "2",
+                    options: [
+                        { value: "0", label: "ENIGMA.PipePuzzle.CornerUR" }, { value: "1", label: "ENIGMA.PipePuzzle.CornerRD" },
+                        { value: "2", label: "ENIGMA.PipePuzzle.CornerDL" }, { value: "3", label: "ENIGMA.PipePuzzle.CornerLU" }
+                    ]
+                },
+                { name: "pipe3Img", label: "ENIGMA.PipePuzzle.Pipe3Img", type: "filepicker", value: "modules/enigma-box/img/pipe3.jpg" },
+                {
+                    name: "pipe3Dir", label: "ENIGMA.PipePuzzle.DrawnAs", type: "select", value: "0",
+                    options: [
+                        { value: "0", label: "ENIGMA.PipePuzzle.TeeNoLeft" }, { value: "1", label: "ENIGMA.PipePuzzle.TeeNoUp" },
+                        { value: "2", label: "ENIGMA.PipePuzzle.TeeNoRight" }, { value: "3", label: "ENIGMA.PipePuzzle.TeeNoDown" }
+                    ]
+                },
+                { name: "pipe4Img", label: "ENIGMA.PipePuzzle.Pipe4Img", type: "filepicker", value: "modules/enigma-box/img/pipe4.jpg" }
             ]
         };
     }
@@ -203,6 +221,19 @@ export class PipePuzzle extends BasePuzzleLock {
 
     // ---------- Отрисовка ----------
 
+    /**
+     * На сколько четвертей картинка повёрнута относительно «эталонной» детали.
+     * Нужна, чтобы картинка поворачивалась вместе с логикой: что видно — то и соединено.
+     */
+    _imgOffset(type) {
+        const key = { straight: "pipe1Dir", corner: "pipe2Dir", tee: "pipe3Dir" }[type];
+        if (!key) return 0;
+        const defaults = { pipe1Dir: 1, pipe2Dir: 2, pipe3Dir: 0 };
+        const raw = this.config[key];
+        const n = parseInt(raw === undefined || raw === "" ? defaults[key] : raw, 10);
+        return Number.isFinite(n) ? ((n % 4) + 4) % 4 : 0;
+    }
+
     _imgFor(type) {
         const cfg = this.config;
         const map = { start: cfg.startImg, fin: cfg.finImg, straight: cfg.pipe1Img, corner: cfg.pipe2Img, tee: cfg.pipe3Img, cross: cfg.pipe4Img };
@@ -243,12 +274,16 @@ export class PipePuzzle extends BasePuzzleLock {
         data.backImg = backImg;
         data.cells = grid.cells.map((cell, index) => {
             const img = cell.type === "empty" ? "" : this._imgFor(cell.type);
+            // Источник и приёмник не крутятся визуально — это вентиль и решётка, а не трубы.
+            let deg = cell.turns * 90;
+            if (cell.fixed && img) deg = 0;
+            else if (img) deg = (cell.turns - this._imgOffset(cell.type)) * 90;
             return {
                 index,
                 type: cell.type,
                 empty: cell.type === "empty",
                 rotatable: !cell.fixed,
-                deg: cell.turns * 90,
+                deg,
                 wet: wet.has(index),
                 bg: !cell.fixed ? backImg : "",
                 img,

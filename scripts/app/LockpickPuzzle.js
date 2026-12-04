@@ -5,6 +5,10 @@ import { enigmaLocalize } from "../main.js";
 const MAX_STEP = 8;
 const TARGET_STEP = 4;
 const STEP_PX = 16;
+const MIN_LEN = 44;       // длина штифтов, px (у каждого своя)
+const MAX_LEN = 76;
+const TOP_PAD = 34 + MAX_LEN / 2;   // место под пружину над самым высоким положением
+const TRACK_H = TOP_PAD + MAX_STEP * STEP_PX + MAX_LEN / 2 + 12;
 // Стартовая раскладка. Перебором проверено: для 3–7 штифтов и любого набора
 // свободных штифтов из неё всегда можно дойти до решения.
 const START_STEPS = [1, 7, 2, 6, 1, 7, 3];
@@ -46,7 +50,11 @@ export class LockpickPuzzle extends BasePuzzleLock {
         }
         const free = new Set(order.slice(0, freePins));
         return {
-            pins: Array.from({ length: pinCount }, (_, i) => ({ step: START_STEPS[i], free: free.has(i) }))
+            pins: Array.from({ length: pinCount }, (_, i) => ({
+                step: START_STEPS[i],
+                free: free.has(i),
+                len: MIN_LEN + Math.round(Math.random() * (MAX_LEN - MIN_LEN))
+            }))
         };
     }
 
@@ -73,14 +81,21 @@ export class LockpickPuzzle extends BasePuzzleLock {
 
         data.description = this.config.description || "";
         data.bgImg = this.normalizeAssetPath(String(this.config.bgImg || "").trim());
-        data.trackH = MAX_STEP * STEP_PX + 40;
-        data.lineY = TARGET_STEP * STEP_PX + 20;
-        data.pins = state.lockpick.pins.map((p, index) => ({
-            index,
-            aligned: p.step === TARGET_STEP,
-            free: showFree && p.free,
-            top: p.step * STEP_PX
-        }));
+        data.trackH = TRACK_H;
+        data.lineY = TOP_PAD + TARGET_STEP * STEP_PX;
+        data.pins = state.lockpick.pins.map((p, index) => {
+            const len = p.len || 60;
+            const center = TOP_PAD + p.step * STEP_PX;   // центр штифта (риска)
+            const top = center - len / 2;
+            return {
+                index,
+                aligned: p.step === TARGET_STEP,
+                free: showFree && p.free,
+                top,
+                len,
+                springH: Math.max(8, top - 4)
+            };
+        });
         return data;
     }
 

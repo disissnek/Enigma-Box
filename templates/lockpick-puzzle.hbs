@@ -9,7 +9,12 @@
                     <button type="button" class="lockpick-btn" data-index="{{pin.index}}" data-dir="up"><i class="fas fa-chevron-up"></i></button>
                     <div class="lockpick-track" style="height: {{../trackH}}px;">
                         <div class="lockpick-line" style="top: {{../lineY}}px;"></div>
-                        <div class="lockpick-pin {{#if pin.aligned}}aligned{{/if}} {{#if pin.free}}free{{/if}}" style="top: {{pin.top}}px;"></div>
+                        <svg class="lockpick-spring" viewBox="0 0 20 100" preserveAspectRatio="none" style="height: {{pin.springH}}px;">
+                            <polyline points="10,0 2,6 18,14 2,22 18,30 2,38 18,46 2,54 18,62 2,70 18,78 2,86 18,94 10,100" />
+                        </svg>
+                        <div class="lockpick-pin {{#if pin.aligned}}aligned{{/if}} {{#if pin.free}}free{{/if}}" style="top: {{pin.top}}px; height: {{pin.len}}px;">
+                            <span class="lockpick-mark"></span>
+                        </div>
                     </div>
                     <button type="button" class="lockpick-btn" data-index="{{pin.index}}" data-dir="down"><i class="fas fa-chevron-down"></i></button>
                 </div>

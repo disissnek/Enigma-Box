@@ -5,20 +5,37 @@
 
     <div class="alchemy-table" {{#if bgImg}}style="background-image: url('{{{bgImg}}}');"{{/if}}>
         <div class="alchemy-shelf">
+            <div class="alchemy-shelf-row">
             {{#each reagents as |r|}}
                 <button type="button" class="alchemy-reagent" data-index="{{r.index}}" title="{{r.name}}" {{#if ../ruined}}disabled{{/if}} {{#if ../done}}disabled{{/if}}>
+                    <span class="alchemy-reagent-name">{{r.name}}</span>
                     {{#if r.img}}
                         <img src="{{{r.img}}}">
+                    {{else}}{{#if r.isJar}}
+                        <svg viewBox="0 0 48 50" class="alchemy-vessel jar">
+                            <rect x="9" y="2" width="30" height="7" rx="2" class="lid"/>
+                            <rect x="11" y="9" width="26" height="4" class="neck"/>
+                            <rect x="5" y="13" width="38" height="35" rx="6" class="glass"/>
+                            <rect x="8" y="24" width="32" height="21" rx="4" style="fill: {{r.color}};" class="grain"/>
+                            <rect x="11" y="16" width="4" height="26" rx="2" class="shine"/>
+                        </svg>
+                    {{else}}{{#if r.isPouch}}
+                        <svg viewBox="0 0 48 50" class="alchemy-vessel pouch">
+                            <path d="M14 14 Q6 26 7 38 Q9 48 24 48 Q39 48 41 38 Q42 26 34 14 Z" style="fill: {{r.color}};" class="cloth"/>
+                            <path d="M14 14 Q24 18 34 14 L37 8 Q24 12 11 8 Z" style="fill: {{r.color}};" class="cloth top"/>
+                            <path d="M13 15 Q24 19 35 15" class="string"/>
+                        </svg>
                     {{else}}
-                        <svg viewBox="0 0 40 56" class="alchemy-flask">
+                        <svg viewBox="0 0 40 56" class="alchemy-vessel flask">
                             <rect x="15" y="2" width="10" height="5" rx="1" class="cork"/>
                             <path d="M16 7 h8 v12 l11 22 a8 8 0 0 1 -7 11 h-16 a8 8 0 0 1 -7 -11 l11 -22 z" class="glass"/>
                             <path d="M9.5 34 h21 l4.5 7 a8 8 0 0 1 -7 11 h-16 a8 8 0 0 1 -7 -11 z" style="fill: {{r.color}};"/>
                         </svg>
-                    {{/if}}
-                    <span class="alchemy-reagent-name">{{r.name}}</span>
+                    {{/if}}{{/if}}{{/if}}
                 </button>
             {{/each}}
+            </div>
+            <div class="alchemy-board"></div>
         </div>
 
         <div class="alchemy-cauldron-wrap {{#if heated}}heated{{/if}} {{#if stirred}}stirred{{/if}} {{#if ruined}}ruined{{/if}} {{#if done}}done{{/if}}">
