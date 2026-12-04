@@ -1,0 +1,37 @@
+<div class="puzzle-inner-content">
+    <h1>{{docName}}</h1>
+    {{#if description}}<p class="enigma-desc">{{{description}}}</p>{{/if}}
+
+    <div class="star-sky {{#if solved}}solved{{/if}}" style="width: {{w}}px; height: {{h}}px; {{#if bgImg}}background-image: url('{{{bgImg}}}');{{/if}}">
+        <svg viewBox="0 0 {{w}} {{h}}" width="{{w}}" height="{{h}}">
+            <g class="star-lines">
+                {{#each lines as |l|}}
+                    <line class="star-line" x1="{{l.x1}}" y1="{{l.y1}}" x2="{{l.x2}}" y2="{{l.y2}}"/>
+                    <line class="star-line-hit" data-key="{{l.key}}" x1="{{l.x1}}" y1="{{l.y1}}" x2="{{l.x2}}" y2="{{l.y2}}"/>
+                {{/each}}
+            </g>
+            <g class="star-dots">
+                {{#each stars as |s|}}
+                    <circle class="star-glow" cx="{{s.x}}" cy="{{s.y}}" r="{{s.glow}}" style="opacity: {{s.b}};"/>
+                    <circle class="star {{#if s.selected}}selected{{/if}}" cx="{{s.x}}" cy="{{s.y}}" r="{{s.r}}" style="opacity: {{s.b}};"/>
+                    <circle class="star-hit" data-index="{{s.index}}" cx="{{s.x}}" cy="{{s.y}}" r="13"/>
+                {{/each}}
+            </g>
+        </svg>
+
+    </div>
+
+    <div class="star-controls">
+            {{#if sketch}}
+            <div class="star-sketch">
+                <svg viewBox="0 0 {{sketch.size}} {{sketch.size}}" width="{{sketch.size}}" height="{{sketch.size}}">
+                    {{#each sketch.lines as |l|}}<line x1="{{l.x1}}" y1="{{l.y1}}" x2="{{l.x2}}" y2="{{l.y2}}"/>{{/each}}
+                    {{#each sketch.stars as |s|}}<circle cx="{{s.x}}" cy="{{s.y}}" r="3"/>{{/each}}
+                </svg>
+                {{#if sketch.name}}<div class="star-sketch-name">{{sketch.name}}</div>{{/if}}
+            </div>
+        {{/if}}
+        <span class="star-hint">{{t.hint}}</span>
+        <button type="button" class="star-clear"><i class="fas fa-eraser"></i> {{t.clear}}</button>
+    </div>
+</div>

@@ -24,7 +24,9 @@ export class MusicPuzzle extends BasePuzzleLock {
                 name: `note${i}`,
                 label: enigmaLocalize("ENIGMA.MusicPuzzle.NoteLabel", { num: i + 1 }),
                 type: "audiopicker",
-                value: defaultNotes[i]
+                value: defaultNotes[i],
+                look: true,
+                showIf: { count: "btnCount", index: i }
             });
         }
         return { inputs };

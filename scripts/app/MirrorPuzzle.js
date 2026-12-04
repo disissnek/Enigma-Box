@@ -9,11 +9,11 @@ export class MirrorPuzzle extends BasePuzzleLock {
     static get formConfiguration() {
         return {
             inputs: [
-                { name: "mirrorFieldBg", label: enigmaLocalize("ENIGMA.MirrorPuzzle.MirrorFieldBg"), type: "filepicker", value: "modules/enigma-box/img/backmirrors.png" },
-                { name: "startImg", label: enigmaLocalize("ENIGMA.MirrorPuzzle.StartImg"), type: "filepicker", value: "modules/enigma-box/img/mirrorstart.png" },
-                { name: "endImg", label: enigmaLocalize("ENIGMA.MirrorPuzzle.EndImg"), type: "filepicker", value: "modules/enigma-box/img/mirrorend.png" },
-                { name: "mirrorImg", label: enigmaLocalize("ENIGMA.MirrorPuzzle.MirrorImg"), type: "filepicker", value: "modules/enigma-box/img/mirror.png" },
-                { name: "lightImg", label: enigmaLocalize("ENIGMA.MirrorPuzzle.LightImg"), type: "filepicker", value: "modules/enigma-box/img/mirrorlight.png" },
+                { name: "mirrorFieldBg", label: enigmaLocalize("ENIGMA.MirrorPuzzle.MirrorFieldBg"), type: "filepicker", value: "modules/enigma-box/img/backmirrors.png", look: true },
+                { name: "startImg", label: enigmaLocalize("ENIGMA.MirrorPuzzle.StartImg"), type: "filepicker", value: "modules/enigma-box/img/mirrorstart.png", look: true },
+                { name: "endImg", label: enigmaLocalize("ENIGMA.MirrorPuzzle.EndImg"), type: "filepicker", value: "modules/enigma-box/img/mirrorend.png", look: true },
+                { name: "mirrorImg", label: enigmaLocalize("ENIGMA.MirrorPuzzle.MirrorImg"), type: "filepicker", value: "modules/enigma-box/img/mirror.png", look: true },
+                { name: "lightImg", label: enigmaLocalize("ENIGMA.MirrorPuzzle.LightImg"), type: "filepicker", value: "modules/enigma-box/img/mirrorlight.png", look: true },
                 { name: "startRow", label: enigmaLocalize("ENIGMA.MirrorPuzzle.StartRow"), type: "number", value: 3, min: 1, max: 5 },
                 { name: "endRow", label: enigmaLocalize("ENIGMA.MirrorPuzzle.EndRow"), type: "number", value: 3, min: 1, max: 5 },
                 { name: "mirrors", label: enigmaLocalize("ENIGMA.MirrorPuzzle.Mirrors"), type: "text", value: "3-2, 1-2, 1-4, 3-4" }

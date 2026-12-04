@@ -1,0 +1,59 @@
+<div class="puzzle-inner-content">
+    <h1>{{docName}}</h1>
+    {{#if description}}<p class="enigma-desc">{{{description}}}</p>{{/if}}
+    {{#if gmWarning}}<p class="enigma-gm-note warn"><i class="fas fa-exclamation-triangle"></i> {{gmWarning}}</p>{{/if}}
+    {{#if gmInfo}}<p class="enigma-gm-note"><i class="fas fa-eye"></i> {{gmInfo}}</p>{{/if}}
+
+    <div class="scale-stage" style="width: {{stage.w}}px; height: {{stage.h}}px; {{#if stage.bg}}background-image: url('{{{stage.bg}}}');{{/if}}">
+        <img class="scale-stand" src="{{{stand.img}}}" style="left: {{stand.x}}px; top: {{stand.y}}px; width: {{stand.w}}px; height: {{stand.h}}px;">
+        <img class="scale-beam" src="{{{beam.img}}}" style="left: {{beam.x}}px; top: {{beam.y}}px; width: {{beam.w}}px; height: {{beam.h}}px; transform-origin: {{beam.ox}}px {{beam.oy}}px; transform: rotate({{beam.deg}}deg);">
+
+        <div class="scale-pan left" style="left: {{leftPan.x}}px; top: {{leftPan.y}}px; width: {{pan.w}}px; height: {{pan.h}}px;">
+            <img class="scale-pan-back" src="{{{pan.back}}}">
+            <div class="scale-pan-load" style="bottom: {{pan.floor}}px;">
+                {{#each leftPan.weights as |w|}}
+                    <div class="scale-weight" data-id="{{w.id}}" title="{{w.label}}">
+                        {{#if w.img}}<img src="{{{w.img}}}" style="height: {{w.h}}px;">{{else}}<span class="scale-chip">{{w.label}}</span>{{/if}}
+                    </div>
+                {{/each}}
+            </div>
+            <img class="scale-pan-front" src="{{{pan.front}}}">
+        </div>
+
+        <div class="scale-pan right" style="left: {{rightPan.x}}px; top: {{rightPan.y}}px; width: {{pan.w}}px; height: {{pan.h}}px;">
+            <img class="scale-pan-back" src="{{{pan.back}}}">
+            <div class="scale-pan-load" style="bottom: {{pan.floor}}px;">
+                {{#if sample}}
+                    <div class="scale-weight sample">
+                        {{#if sample.img}}<img src="{{{sample.img}}}" style="height: {{sample.h}}px;">{{else}}<span class="scale-chip sample">{{sample.label}}</span>{{/if}}
+                    </div>
+                {{/if}}
+                {{#each rightPan.weights as |w|}}
+                    <div class="scale-weight" data-id="{{w.id}}" title="{{w.label}}">
+                        {{#if w.img}}<img src="{{{w.img}}}" style="height: {{w.h}}px;">{{else}}<span class="scale-chip">{{w.label}}</span>{{/if}}
+                    </div>
+                {{/each}}
+            </div>
+            <img class="scale-pan-front" src="{{{pan.front}}}">
+        </div>
+
+        <div class="scale-readout left">{{t.left}}: {{leftSum}}</div>
+        <div class="scale-readout right">{{t.right}}: {{rightSum}}</div>
+        {{#if showTarget}}<div class="scale-readout target">{{t.target}}: {{target}}</div>{{/if}}
+    </div>
+
+    <div class="scale-pool">
+        {{#each pool as |w|}}
+            <div class="scale-pool-item">
+                <div class="scale-pool-weight">
+                    {{#if w.img}}<img src="{{{w.img}}}" style="height: {{w.h}}px;">{{else}}<span class="scale-chip">{{w.label}}</span>{{/if}}
+                </div>
+                <div class="scale-pool-btns">
+                    <button type="button" class="scale-put" data-id="{{w.id}}" data-side="left" title="{{../t.toLeft}}" {{#unless ../canLeft}}disabled{{/unless}}><i class="fas fa-arrow-left"></i></button>
+                    <button type="button" class="scale-put" data-id="{{w.id}}" data-side="right" title="{{../t.toRight}}" {{#unless ../canRight}}disabled{{/unless}}><i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        {{/each}}
+        <button type="button" class="scale-clear"><i class="fas fa-undo"></i> {{t.clear}}</button>
+    </div>
+</div>

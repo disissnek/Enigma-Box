@@ -1,4 +1,5 @@
 import { enigmaLocalize } from "../main.js";
+import { normalizeModulePath } from "../registry.js";
 
 const MODULE_ID = "enigma-box";
 
@@ -32,12 +33,37 @@ export class BasePuzzleLock extends Application {
     }
 
     normalizeAssetPath(path) {
-        if (typeof path !== "string") return path;
-        const trimmed = path.trim();
-        if (/^modules\/enigma-box\/(img|sounds)\//i.test(trimmed)) {
-            return trimmed.toLowerCase();
+        return normalizeModulePath(path);
+    }
+
+    /** Текущие настройки загадки (флаг документа). */
+    get config() {
+        return this.document.getFlag(MODULE_ID, "config") || {};
+    }
+
+    /** Чекбоксы приходят из формы как true/false, а в старых настройках бывают "1"/1/"on". */
+    static toBool(value) {
+        return value === true || value === 1 || value === "1" || value === "true" || value === "on";
+    }
+
+    static clampInt(value, min, max, fallback) {
+        const n = parseInt(value, 10);
+        if (!Number.isFinite(n)) return fallback;
+        return Math.max(min, Math.min(max, n));
+    }
+
+    /**
+     * Общее состояние загадки, которое видят все игроки и которое переживает закрытие окна.
+     * signature — строка из настроек, от которых зависит поле. Если ГМ поменял настройки,
+     * подпись не совпадёт и состояние будет создано заново через factory().
+     */
+    async ensureState(key, signature, factory) {
+        const state = this.getPuzzleState();
+        if (!state[key] || state[key].sig !== signature) {
+            state[key] = { ...factory(), sig: signature };
+            await this.savePuzzleState(state);
         }
-        return trimmed;
+        return state;
     }
 
     playSound(src, volume = 0.7) {
@@ -76,16 +102,22 @@ export class BasePuzzleLock extends Application {
         }
     }
 
-    queuePendingUnlock(payload) {
-        const storageKey = `enigma-box-pending-${game.world.id}`;
-        try {
-            const existing = JSON.parse(localStorage.getItem(storageKey) || "[]");
-            const filtered = Array.isArray(existing)
-                ? existing.filter(item => !(item.docName === payload.docName && item.docId === payload.docId))
-                : [];
-            filtered.push(payload);
-            localStorage.setItem(storageKey, JSON.stringify(filtered));
-        } catch (e) {}
+    activateListeners(html) {
+        super.activateListeners(html);
+        // Высота окна считается до загрузки картинок, из-за чего появлялся лишний скролл.
+        // Когда картинки догрузились — пересчитываем размер окна.
+        const root = html[0] ?? html;
+        const pending = [...root.querySelectorAll("img")].filter(img => !img.complete);
+        if (!pending.length) return;
+        let left = pending.length;
+        const refit = () => {
+            left -= 1;
+            if (left <= 0 && this.rendered) this.setPosition({ height: "auto" });
+        };
+        pending.forEach(img => {
+            img.addEventListener("load", refit, { once: true });
+            img.addEventListener("error", refit, { once: true });
+        });
     }
 
     async getData() {
@@ -94,6 +126,14 @@ export class BasePuzzleLock extends Application {
     }
 
     async onUnlock() {
+        // Открыть дверь или запустить тайл может только клиент ГМа (ограничение Foundry).
+        if (!game.user.isGM && !game.users.activeGM) {
+            ui.notifications.warn(enigmaLocalize("ENIGMA.NeedGMNotice"));
+            return;
+        }
+        if (this._unlocking) return;
+        this._unlocking = true;
+
         this.playSound(this.unlockSound, 0.8);
         ui.notifications.success(enigmaLocalize("ENIGMA.UnlockSuccess"));
 
@@ -136,12 +176,7 @@ export class BasePuzzleLock extends Application {
                 mattActionId: this.mattActionId || null
             };
 
-            if (game.users.activeGM && game.socket) {
-                game.socket.emit(`module.${MODULE_ID}`, payload);
-            } else {
-                this.queuePendingUnlock(payload);
-                ui.notifications.info(enigmaLocalize("ENIGMA.OfflineGMNotice"));
-            }
+            game.socket?.emit(`module.${MODULE_ID}`, payload);
         }
 
         this.close();

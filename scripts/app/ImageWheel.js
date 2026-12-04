@@ -10,7 +10,7 @@ export class ImageWheel extends BasePuzzleLock {
         return {
             inputs: [
                 { name: "wheelImg", label: enigmaLocalize("ENIGMA.ImageWheel.WheelImg"), type: "filepicker", value: "icons/svg/sun.svg" },
-                { name: "bgImg", label: enigmaLocalize("ENIGMA.ImageWheel.BgImg"), type: "filepicker", value: "ui/parchment.jpg" },
+                { name: "bgImg", label: enigmaLocalize("ENIGMA.ImageWheel.BgImg"), type: "filepicker", value: "ui/parchment.jpg", look: true },
                 { name: "ringCount", label: enigmaLocalize("ENIGMA.ImageWheel.RingCount"), type: "number", value: 3, min: 2, max: 6 },
                 { name: "segments", label: enigmaLocalize("ENIGMA.ImageWheel.Segments"), type: "number", value: 12, min: 2, max: 36 },
                 { name: "strictUpright", label: enigmaLocalize("ENIGMA.ImageWheel.StrictUpright"), type: "number", value: 1, min: 0, max: 1 }

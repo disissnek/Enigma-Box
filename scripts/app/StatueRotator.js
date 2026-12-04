@@ -10,17 +10,17 @@ export class StatueRotator extends BasePuzzleLock {
         const defaults = ["war", "bard", "hood", "war", "bard"];
         const inputs = [
             { name: "statueCount", label: enigmaLocalize("ENIGMA.StatueRotator.StatueCount"), type: "number", value: 3, min: 1, max: 5 },
-            { name: "turnSound", label: enigmaLocalize("ENIGMA.StatueRotator.TurnSound"), type: "audiopicker", value: "modules/enigma-box/sounds/statuedvizh.mp3" }
+            { name: "turnSound", label: enigmaLocalize("ENIGMA.StatueRotator.TurnSound"), type: "audiopicker", value: "modules/enigma-box/sounds/statuedvizh.mp3", look: true }
         ];
 
         for (let i = 0; i < 5; i++) {
             const base = defaults[i];
             const num = i + 1;
-            inputs.push({ name: `statue-${i}-0`, label: enigmaLocalize("ENIGMA.StatueRotator.Side0", { num }), type: "filepicker", value: `modules/enigma-box/img/${base}top.png` });
-            inputs.push({ name: `statue-${i}-1`, label: enigmaLocalize("ENIGMA.StatueRotator.Side1", { num }), type: "filepicker", value: `modules/enigma-box/img/${base}right.png` });
-            inputs.push({ name: `statue-${i}-2`, label: enigmaLocalize("ENIGMA.StatueRotator.Side2", { num }), type: "filepicker", value: `modules/enigma-box/img/${base}back.png` });
-            inputs.push({ name: `statue-${i}-3`, label: enigmaLocalize("ENIGMA.StatueRotator.Side3", { num }), type: "filepicker", value: `modules/enigma-box/img/${base}left.png` });
-            inputs.push({ name: `statue-${i}-sol`, label: enigmaLocalize("ENIGMA.StatueRotator.Sol", { num }), type: "number", value: 0, min: 0, max: 3 });
+            inputs.push({ name: `statue-${i}-0`, label: enigmaLocalize("ENIGMA.StatueRotator.Side0", { num }), type: "filepicker", value: `modules/enigma-box/img/${base}top.png`, look: true, showIf: { count: "statueCount", index: i } });
+            inputs.push({ name: `statue-${i}-1`, label: enigmaLocalize("ENIGMA.StatueRotator.Side1", { num }), type: "filepicker", value: `modules/enigma-box/img/${base}right.png`, look: true, showIf: { count: "statueCount", index: i } });
+            inputs.push({ name: `statue-${i}-2`, label: enigmaLocalize("ENIGMA.StatueRotator.Side2", { num }), type: "filepicker", value: `modules/enigma-box/img/${base}back.png`, look: true, showIf: { count: "statueCount", index: i } });
+            inputs.push({ name: `statue-${i}-3`, label: enigmaLocalize("ENIGMA.StatueRotator.Side3", { num }), type: "filepicker", value: `modules/enigma-box/img/${base}left.png`, look: true, showIf: { count: "statueCount", index: i } });
+            inputs.push({ name: `statue-${i}-sol`, label: enigmaLocalize("ENIGMA.StatueRotator.Sol", { num }), type: "number", value: 0, min: 0, max: 3, showIf: { count: "statueCount", index: i } });
         }
 
         return { inputs };

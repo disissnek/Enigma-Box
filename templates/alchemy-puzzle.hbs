@@ -1,0 +1,79 @@
+<div class="puzzle-inner-content">
+    <h1>{{docName}}</h1>
+    {{#if description}}<p class="enigma-desc">{{{description}}}</p>{{/if}}
+    {{#if gmWarning}}<p class="alchemy-warning"><i class="fas fa-exclamation-triangle"></i> {{gmWarning}}</p>{{/if}}
+
+    <div class="alchemy-table" {{#if bgImg}}style="background-image: url('{{{bgImg}}}');"{{/if}}>
+        <div class="alchemy-shelf">
+            <div class="alchemy-shelf-row">
+            {{#each reagents as |r|}}
+                <button type="button" class="alchemy-reagent" data-index="{{r.index}}" title="{{r.name}}" {{#if ../ruined}}disabled{{/if}} {{#if ../done}}disabled{{/if}}>
+                    <span class="alchemy-reagent-name" lang="ru">{{r.name}}</span>
+                    {{#if r.img}}
+                        <img src="{{{r.img}}}">
+                    {{else}}{{#if r.isJar}}
+                        <svg viewBox="0 0 48 50" class="alchemy-vessel jar">
+                            <rect x="9" y="2" width="30" height="7" rx="2" class="lid"/>
+                            <rect x="11" y="9" width="26" height="4" class="neck"/>
+                            <rect x="5" y="13" width="38" height="35" rx="6" class="glass"/>
+                            <rect x="8" y="24" width="32" height="21" rx="4" style="fill: {{r.color}};" class="grain"/>
+                            <rect x="11" y="16" width="4" height="26" rx="2" class="shine"/>
+                        </svg>
+                    {{else}}{{#if r.isPouch}}
+                        <svg viewBox="0 0 48 50" class="alchemy-vessel pouch">
+                            <path d="M14 14 Q6 26 7 38 Q9 48 24 48 Q39 48 41 38 Q42 26 34 14 Z" style="fill: {{r.color}};" class="cloth"/>
+                            <path d="M14 14 Q24 18 34 14 L37 8 Q24 12 11 8 Z" style="fill: {{r.color}};" class="cloth top"/>
+                            <path d="M13 15 Q24 19 35 15" class="string"/>
+                        </svg>
+                    {{/if}}{{/if}}{{/if}}
+                </button>
+            {{/each}}
+            </div>
+            <div class="alchemy-board"></div>
+        </div>
+
+        <div class="alchemy-cauldron-wrap {{#if heated}}heated{{/if}} {{#if stirred}}stirred{{/if}} {{#if ruined}}ruined{{/if}} {{#if done}}done{{/if}}">
+            <div class="alchemy-smoke"><span></span><span></span><span></span></div>
+            <div class="alchemy-fire"></div>
+            <img class="alchemy-cauldron-img" src="{{{cauldronImg}}}">
+            <svg viewBox="0 0 500 415" class="alchemy-cauldron">
+                <defs>
+                    <clipPath id="{{clipId}}-body"><ellipse cx="250" cy="236" rx="238" ry="146"/></clipPath>
+                    <radialGradient id="{{clipId}}-surf" cx="50%" cy="40%" r="60%">
+                        <stop offset="0%" stop-color="#fff" stop-opacity="0.55"/>
+                        <stop offset="60%" stop-color="#fff" stop-opacity="0"/>
+                    </radialGradient>
+                </defs>
+                {{#if hasLiquid}}
+                    <g clip-path="url(#{{clipId}}-body)" class="liquid-through">
+                        <rect x="0" y="{{bodyY}}" width="500" height="415" style="fill: {{liquid}};"/>
+                        <ellipse cx="250" cy="{{bodyY}}" rx="240" ry="16" style="fill: {{liquid}};" class="liquid-line"/>
+                    </g>
+                    <ellipse cx="250" cy="{{surfY}}" rx="{{surfRx}}" ry="20" class="liquid" style="fill: {{liquid}};"/>
+                    <ellipse cx="250" cy="{{surfY}}" rx="{{surfRx}}" ry="20" fill="url(#{{clipId}}-surf)"/>
+                    <g class="bubbles" style="fill: {{liquid}};">
+                        <circle cx="190" cy="{{surfY}}" r="9"/><circle cx="265" cy="{{surfY}}" r="6"/><circle cx="320" cy="{{surfY}}" r="11"/>
+                    </g>
+                {{/if}}
+            </svg>
+
+        </div>
+
+        <div class="alchemy-controls">
+            {{#each actions as |a|}}
+                <button type="button" class="alchemy-action" data-action="{{a.id}}" {{#if ../ruined}}disabled{{/if}} {{#if ../done}}disabled{{/if}}>{{a.label}}</button>
+            {{/each}}
+            <button type="button" class="alchemy-pour"><i class="fas fa-trash-alt"></i> {{t.pour}}</button>
+        </div>
+
+        <div class="alchemy-log">
+            {{#if ruined}}<div class="alchemy-ruined">{{t.ruined}}</div>{{/if}}
+            {{#if done}}{{#if resultName}}<div class="alchemy-result">{{resultName}}</div>{{/if}}{{/if}}
+            {{#if log.length}}
+                <ol>{{#each log as |entry|}}<li>{{entry}}</li>{{/each}}</ol>
+            {{else}}
+                <span class="alchemy-empty">{{t.empty}}</span>
+            {{/if}}
+        </div>
+    </div>
+</div>

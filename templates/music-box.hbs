@@ -1,0 +1,31 @@
+<div class="puzzle-inner-content">
+    <h1>{{docName}}</h1>
+    {{#if description}}<p class="enigma-desc">{{{description}}}</p>{{/if}}
+
+    <div class="mb-box">
+        <div class="mb-comb">
+            {{#each tines as |tine|}}
+                <div class="mb-tine-row">
+                    <span class="mb-note">{{tine.label}}</span>
+                    <span class="mb-tine" style="width: {{tine.len}}px;"></span>
+                </div>
+            {{/each}}
+        </div>
+        <div class="mb-drum">
+            {{#each cols as |col|}}
+                <div class="mb-col" data-step="{{col.step}}">
+                    {{#each col.cells as |cell|}}
+                        <div class="mb-cell {{#if cell.on}}on{{/if}}" data-r="{{cell.r}}" data-step="{{cell.step}}"><span class="mb-pin"></span></div>
+                    {{/each}}
+                </div>
+            {{/each}}
+        </div>
+    </div>
+
+    <div class="mb-controls">
+        <span class="mb-hint">{{t.hint}}</span>
+        {{#if allowListen}}<button type="button" class="mb-listen"><i class="fas fa-music"></i> {{t.listen}}</button>{{/if}}
+        <button type="button" class="mb-play"><i class="fas fa-play"></i> {{t.play}}</button>
+        <button type="button" class="mb-clear"><i class="fas fa-eraser"></i> {{t.clear}}</button>
+    </div>
+</div>

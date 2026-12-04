@@ -15,7 +15,8 @@ export class ItemLock extends BasePuzzleLock {
                 name: `item${i}`,
                 label: enigmaLocalize("ENIGMA.ItemLock.ItemLabel", { num: i + 1 }),
                 type: "text",
-                value: ""
+                value: "",
+                showIf: { count: "slotCount", index: i }
             });
         }
         return { inputs };
@@ -79,7 +80,7 @@ export class ItemLock extends BasePuzzleLock {
                 if (!Array.isArray(state.items)) state.items = [];
                 state.items[id] = { name: itemDoc.name, img: this.normalizeAssetPath(itemDoc.img) };
 
-                this.playSound("modules/enigma-box/sounds/tileputdown.wav", 0.7);
+                this.playSound("modules/enigma-box/sounds/tileputdown.ogg", 0.7);
 
                 await this.savePuzzleState(state);
                 this.render(false);

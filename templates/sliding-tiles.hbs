@@ -1,0 +1,21 @@
+<div class="puzzle-inner-content">
+    <h1>{{docName}}</h1>
+    {{#if description}}<p class="enigma-desc">{{{description}}}</p>{{/if}}
+
+    <div class="slide-frame">
+        <div class="slide-board {{#if solved}}solved{{/if}}" style="width: {{board}}px; height: {{board}}px;">
+            {{#each tiles as |tile|}}
+                <div class="slide-tile {{#if tile.empty}}empty{{/if}}" data-id="{{tile.id}}"
+                     style="left: {{tile.x}}px; top: {{tile.y}}px; width: {{tile.size}}px; height: {{tile.size}}px; background-image: url('{{{../image}}}'); background-size: {{../board}}px {{../board}}px; background-position: {{tile.bgX}}px {{tile.bgY}}px;">
+                    {{#if ../showNumbers}}<span>{{tile.num}}</span>{{/if}}
+                </div>
+            {{/each}}
+        </div>
+        {{#if showPreview}}<div class="slide-preview" style="background-image: url('{{{image}}}');"></div>{{/if}}
+    </div>
+
+    <div class="slide-controls">
+        <span class="slide-hint">{{t.hint}}</span>
+        <span class="slide-moves">{{moves}}</span>
+    </div>
+</div>

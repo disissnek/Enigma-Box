@@ -13,15 +13,15 @@ export class CryptexPuzzle extends BasePuzzleLock {
     static get formConfiguration() {
         const inputs = [
             { name: "symCount", label: enigmaLocalize("ENIGMA.CryptexPuzzle.SymCount"), type: "number", value: 4, min: 1, max: 6 },
-            { name: "bracketImg", label: enigmaLocalize("ENIGMA.CryptexPuzzle.BracketImg"), type: "filepicker", value: "modules/enigma-box/img/kraicill.png" },
-            { name: "bgImg", label: enigmaLocalize("ENIGMA.CryptexPuzzle.BgImg"), type: "filepicker", value: "modules/enigma-box/img/cilindrifon.png" },
-            { name: "turnSound", label: enigmaLocalize("ENIGMA.CryptexPuzzle.TurnSound"), type: "audiopicker", value: "modules/enigma-box/sounds/statuedvizh.mp3" }
+            { name: "bracketImg", label: enigmaLocalize("ENIGMA.CryptexPuzzle.BracketImg"), type: "filepicker", value: "modules/enigma-box/img/kraicill.png", look: true },
+            { name: "bgImg", label: enigmaLocalize("ENIGMA.CryptexPuzzle.BgImg"), type: "filepicker", value: "modules/enigma-box/img/cilindrifon.png", look: true },
+            { name: "turnSound", label: enigmaLocalize("ENIGMA.CryptexPuzzle.TurnSound"), type: "audiopicker", value: "modules/enigma-box/sounds/statuedvizh.mp3", look: true }
         ];
 
         for (let i = 0; i < 6; i++) {
             const num = i + 1;
-            inputs.push({ name: `cyl${i}_vals`, label: enigmaLocalize("ENIGMA.CryptexPuzzle.CylVals", { num }), type: "text", value: "А,Б,В,Г,Д" });
-            inputs.push({ name: `cyl${i}_sol`, label: enigmaLocalize("ENIGMA.CryptexPuzzle.CylSol", { num }), type: "text", value: "А" });
+            inputs.push({ name: `cyl${i}_vals`, label: enigmaLocalize("ENIGMA.CryptexPuzzle.CylVals", { num }), type: "text", value: "А,Б,В,Г,Д", showIf: { count: "symCount", index: i } });
+            inputs.push({ name: `cyl${i}_sol`, label: enigmaLocalize("ENIGMA.CryptexPuzzle.CylSol", { num }), type: "text", value: "А", showIf: { count: "symCount", index: i } });
         }
         return { inputs };
     }

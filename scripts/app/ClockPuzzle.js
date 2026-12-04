@@ -13,9 +13,9 @@ export class ClockPuzzle extends BasePuzzleLock {
     static get formConfiguration() {
         return {
             inputs: [
-                { name: "clockFace", label: enigmaLocalize("ENIGMA.ClockPuzzle.ClockFace"), type: "filepicker", value: "modules/enigma-box/img/clock.svg" },
-                { name: "handHour", label: enigmaLocalize("ENIGMA.ClockPuzzle.HandHour"), type: "filepicker", value: "modules/enigma-box/img/arrow1.svg" },
-                { name: "handMinute", label: enigmaLocalize("ENIGMA.ClockPuzzle.HandMinute"), type: "filepicker", value: "modules/enigma-box/img/arrow2.svg" },
+                { name: "clockFace", label: enigmaLocalize("ENIGMA.ClockPuzzle.ClockFace"), type: "filepicker", value: "modules/enigma-box/img/clock.svg", look: true },
+                { name: "handHour", label: enigmaLocalize("ENIGMA.ClockPuzzle.HandHour"), type: "filepicker", value: "modules/enigma-box/img/arrow1.svg", look: true },
+                { name: "handMinute", label: enigmaLocalize("ENIGMA.ClockPuzzle.HandMinute"), type: "filepicker", value: "modules/enigma-box/img/arrow2.svg", look: true },
                 { name: "solHour", label: enigmaLocalize("ENIGMA.ClockPuzzle.SolHour"), type: "number", value: 12, min: 1, max: 12 },
                 { name: "solMinute", label: enigmaLocalize("ENIGMA.ClockPuzzle.SolMinute"), type: "number", value: 12, min: 1, max: 12 }
             ]

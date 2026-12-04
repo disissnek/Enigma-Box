@@ -8,8 +8,8 @@ export class MatchPuzzle extends BasePuzzleLock {
 
     static get formConfiguration() {
         const inputs = [
-            { name: "frameImg", label: enigmaLocalize("ENIGMA.MatchPuzzle.FrameImg"), type: "filepicker", value: "modules/enigma-box/img/frame (2).png" },
-            { name: "stoneBg", label: enigmaLocalize("ENIGMA.MatchPuzzle.StoneBg"), type: "filepicker", value: "modules/enigma-box/img/tablic.jpg" },
+            { name: "frameImg", label: enigmaLocalize("ENIGMA.MatchPuzzle.FrameImg"), type: "filepicker", value: "modules/enigma-box/img/frame2.png", look: true },
+            { name: "stoneBg", label: enigmaLocalize("ENIGMA.MatchPuzzle.StoneBg"), type: "filepicker", value: "modules/enigma-box/img/tablic.jpg", look: true },
             { name: "colCount", label: enigmaLocalize("ENIGMA.MatchPuzzle.ColCount"), type: "number", value: 3, min: 2, max: 4 },
             { name: "rowCount", label: enigmaLocalize("ENIGMA.MatchPuzzle.RowCount"), type: "number", value: 2, min: 1, max: 3 }
         ];
@@ -20,7 +20,8 @@ export class MatchPuzzle extends BasePuzzleLock {
                 name: `col${c}_img`,
                 label: enigmaLocalize("ENIGMA.MatchPuzzle.CharImg", { num: charNum }),
                 type: "filepicker",
-                value: "icons/svg/mystery-man.svg"
+                value: "icons/svg/mystery-man.svg",
+                showIf: { count: "colCount", index: c }
             });
             for (let r = 0; r < 3; r++) {
                 const factNum = r + 1;
@@ -28,7 +29,8 @@ export class MatchPuzzle extends BasePuzzleLock {
                     name: `col${c}_fact${r}`,
                     label: enigmaLocalize("ENIGMA.MatchPuzzle.FactLabel", { charNum, factNum }),
                     type: "text",
-                    value: enigmaLocalize("ENIGMA.MatchPuzzle.DefaultFact", { charNum, factNum })
+                    value: enigmaLocalize("ENIGMA.MatchPuzzle.DefaultFact", { charNum, factNum }),
+                    showIf: [{ count: "colCount", index: c }, { count: "rowCount", index: r }]
                 });
             }
         }
@@ -39,7 +41,7 @@ export class MatchPuzzle extends BasePuzzleLock {
         const data = await super.getData();
         const config = this.document.getFlag(MODULE_ID, "config") || {};
         data.description = config.description || "";
-        data.frameImg = this.normalizeAssetPath(config.frameImg || "") || "modules/enigma-box/img/frame (2).png";
+        data.frameImg = this.normalizeAssetPath(config.frameImg || "") || "modules/enigma-box/img/frame2.png";
         data.stoneBg = this.normalizeAssetPath(config.stoneBg || "") || "modules/enigma-box/img/tablic.jpg";
 
         const cols = parseInt(config.colCount, 10) || 3;
@@ -95,7 +97,7 @@ export class MatchPuzzle extends BasePuzzleLock {
                 } else if (selected.col === col && selected.row === row) {
                     selected = null;
                     e.currentTarget.classList.remove("selected");
-                    this.playSound("modules/enigma-box/sounds/tileputdown.wav", 0.7);
+                    this.playSound("modules/enigma-box/sounds/tileputdown.ogg", 0.7);
                 } else if (selected.row === row) {
                     const config = this.document.getFlag(MODULE_ID, "config") || {};
                     const state = this.getPuzzleState();
@@ -103,7 +105,7 @@ export class MatchPuzzle extends BasePuzzleLock {
                     state.match[row][selected.col] = state.match[row][col];
                     state.match[row][col] = temp;
 
-                    this.playSound("modules/enigma-box/sounds/tileputdown.wav", 0.7);
+                    this.playSound("modules/enigma-box/sounds/tileputdown.ogg", 0.7);
 
                     selected = null;
                     await this.savePuzzleState(state);
