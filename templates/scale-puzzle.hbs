@@ -1,0 +1,38 @@
+<div class="puzzle-inner-content">
+    <h1>{{docName}}</h1>
+    {{#if description}}<p class="enigma-desc">{{{description}}}</p>{{/if}}
+
+    <div class="scale-stage" {{#if bgImg}}style="background-image: url('{{{bgImg}}}');"{{/if}}>
+        <div class="scale-stand"></div>
+        <div class="scale-beam" style="top: {{beamTop}}px; width: {{beamW}}px; transform: translateX(-50%) rotate({{deg}}deg);"></div>
+        <div class="scale-pivot" style="top: {{beamTop}}px;"></div>
+
+        <div class="scale-pan left" style="left: calc(50% - {{beamHalf}}px); top: {{leftY}}px;">
+            <div class="scale-strings"></div>
+            <div class="scale-dish">
+                {{#each left as |w|}}<button type="button" class="scale-weight" data-id="{{w.id}}">{{w.label}}</button>{{/each}}
+            </div>
+            <div class="scale-sum">{{t.left}}: {{leftSum}}</div>
+        </div>
+
+        <div class="scale-pan right" style="left: calc(50% + {{beamHalf}}px); top: {{rightY}}px;">
+            <div class="scale-strings"></div>
+            <div class="scale-dish">
+                {{#if isTarget}}<span class="scale-weight sample">{{targetText}}</span>{{/if}}
+                {{#each right as |w|}}<button type="button" class="scale-weight" data-id="{{w.id}}">{{w.label}}</button>{{/each}}
+            </div>
+            <div class="scale-sum">{{t.right}}: {{rightSum}}</div>
+        </div>
+    </div>
+
+    <div class="scale-pool">
+        {{#each pool as |w|}}
+            <div class="scale-pool-item">
+                <button type="button" class="scale-put" data-id="{{w.id}}" data-side="left" title="{{../t.toLeft}}" {{#if ../leftFull}}disabled{{/if}}><i class="fas fa-arrow-left"></i></button>
+                <span class="scale-weight">{{w.label}}</span>
+                {{#unless ../isTarget}}<button type="button" class="scale-put" data-id="{{w.id}}" data-side="right" title="{{../t.toRight}}" {{#if ../rightFull}}disabled{{/if}}><i class="fas fa-arrow-right"></i></button>{{/unless}}
+            </div>
+        {{/each}}
+        <button type="button" class="scale-clear"><i class="fas fa-undo"></i> {{t.clear}}</button>
+    </div>
+</div>

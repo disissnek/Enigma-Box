@@ -1,45 +1,7 @@
 import { enigmaLocalize } from "../main.js";
+import { PUZZLE_REGISTRY, PUZZLE_TYPES, normalizeModulePath } from "../registry.js";
 
 const MODULE_ID = "enigma-box";
-
-const PUZZLE_TYPES = [
-    "item-lock",
-    "image-wheel",
-    "statue-rotator",
-    "clock-puzzle",
-    "lever-puzzle",
-    "match-puzzle",
-    "music-puzzle",
-    "cryptex-puzzle",
-    "timeline-puzzle",
-    "password-puzzle",
-    "text-password",
-    "mirror-puzzle"
-];
-
-const PUZZLE_REGISTRY = {
-    "item-lock": { file: "ItemLock.js", className: "ItemLock" },
-    "image-wheel": { file: "ImageWheel.js", className: "ImageWheel" },
-    "statue-rotator": { file: "StatueRotator.js", className: "StatueRotator" },
-    "clock-puzzle": { file: "ClockPuzzle.js", className: "ClockPuzzle" },
-    "lever-puzzle": { file: "LeverPuzzle.js", className: "LeverPuzzle" },
-    "match-puzzle": { file: "MatchPuzzle.js", className: "MatchPuzzle" },
-    "music-puzzle": { file: "MusicPuzzle.js", className: "MusicPuzzle" },
-    "cryptex-puzzle": { file: "CryptexPuzzle.js", className: "CryptexPuzzle" },
-    "timeline-puzzle": { file: "TimelinePuzzle.js", className: "TimelinePuzzle" },
-    "password-puzzle": { file: "PasswordPuzzle.js", className: "PasswordPuzzle" },
-    "text-password": { file: "TextPasswordPuzzle.js", className: "TextPasswordPuzzle" },
-    "mirror-puzzle": { file: "MirrorPuzzle.js", className: "MirrorPuzzle" }
-};
-
-function normalizeModulePath(val) {
-    if (typeof val !== "string") return val;
-    const trimmed = val.trim();
-    if (/^modules\/enigma-box\/(img|sounds)\//i.test(trimmed)) {
-        return trimmed.toLowerCase();
-    }
-    return val;
-}
 
 export class EnigmaConfig extends FormApplication {
     constructor(document) {
@@ -88,11 +50,20 @@ export class EnigmaConfig extends FormApplication {
 
         inputs = inputs.map(i => {
             const rawVal = config[i.name] !== undefined ? config[i.name] : i.value;
-            return {
-                ...i,
-                label: enigmaLocalize(i.label),
-                value: normalizeModulePath(rawVal)
-            };
+            const value = normalizeModulePath(rawVal);
+            const out = { ...i, label: enigmaLocalize(i.label), value };
+            if (i.type === "select") {
+                out.options = (i.options || []).map(o => ({
+                    value: o.value,
+                    label: enigmaLocalize(o.label),
+                    selected: String(o.value) === String(value)
+                }));
+            }
+            if (i.type === "checkbox") {
+                out.checked = value === true || value === 1 || value === "1" || value === "true" || value === "on";
+            }
+            if (i.hint) out.hint = enigmaLocalize(i.hint);
+            return out;
         });
 
         const puzzleTypes = PUZZLE_TYPES.map(t => ({
@@ -130,8 +101,14 @@ export class EnigmaConfig extends FormApplication {
 
     async _updateObject(event, formData) {
         const config = this.document.getFlag(MODULE_ID, "config") || {};
+        const wasActive = !!config.isActive;
         for (let [k, v] of Object.entries(formData)) {
             config[k] = normalizeModulePath(v);
+        }
+        // Повторное включение загадки = чистый лист: старый прогресс игроков сбрасывается.
+        if (!wasActive && config.isActive) {
+            delete config.state;
+            this.document.enigmaSolved = false;
         }
         await this.document.setFlag(MODULE_ID, "config", config);
         ui.notifications.success(enigmaLocalize("ENIGMA.ConfigSaved"));

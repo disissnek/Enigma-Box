@@ -1,0 +1,23 @@
+<div class="puzzle-inner-content">
+    <h1>{{docName}}</h1>
+    {{#if description}}<p class="enigma-desc">{{{description}}}</p>{{/if}}
+
+    <div class="cipher-sheet" {{#if paperImg}}style="background-image: url('{{{paperImg}}}');"{{/if}}>
+        {{#each words as |word|}}
+            <div class="cipher-word">
+                {{#each word as |slot|}}
+                    {{#if slot.punct}}
+                        <span class="cipher-punct">{{slot.char}}</span>
+                    {{else}}
+                        <div class="cipher-slot">
+                            <div class="cipher-glyph">
+                                {{#if slot.glyphImg}}<img src="{{{slot.glyphImg}}}">{{else}}<span>{{slot.glyph}}</span>{{/if}}
+                            </div>
+                            <input type="text" class="cipher-input" data-index="{{slot.index}}" value="{{slot.value}}" autocomplete="off" spellcheck="false">
+                        </div>
+                    {{/if}}
+                {{/each}}
+            </div>
+        {{/each}}
+    </div>
+</div>

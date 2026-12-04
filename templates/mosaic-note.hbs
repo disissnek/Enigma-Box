@@ -1,0 +1,16 @@
+<div class="puzzle-inner-content">
+    <h1>{{docName}}</h1>
+    {{#if description}}<p class="enigma-desc">{{{description}}}</p>{{/if}}
+
+    <div class="mosaic-area material-{{material}}" data-material="{{material}}" style="width: {{areaW}}px; height: {{areaH}}px;">
+        <div class="mosaic-board" style="left: {{board.x}}px; top: {{board.y}}px; width: {{board.w}}px; height: {{board.h}}px;"></div>
+        {{#each pieces as |p|}}
+            <div class="mosaic-piece {{#if p.locked}}locked{{/if}}"
+                 data-index="{{p.index}}" data-rotate="{{../allowRotation}}"
+                 style="left: {{p.x}}px; top: {{p.y}}px; width: {{p.bw}}px; height: {{p.bh}}px; z-index: {{p.z}}; transform: rotate({{p.deg}}deg);">
+                <div class="mosaic-shape"
+                     style="clip-path: polygon({{p.clip}}); background-image: url('{{{../sourceImg}}}'); background-size: {{p.boardW}}px {{p.boardH}}px; background-position: {{p.bgX}}px {{p.bgY}}px;"></div>
+            </div>
+        {{/each}}
+    </div>
+</div>

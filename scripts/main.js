@@ -1,19 +1,8 @@
+import { PUZZLE_REGISTRY } from "./registry.js";
+
 const MODULE_ID = "enigma-box";
 
-const PUZZLE_REGISTRY = {
-    "item-lock": { file: "ItemLock.js", className: "ItemLock" },
-    "image-wheel": { file: "ImageWheel.js", className: "ImageWheel" },
-    "statue-rotator": { file: "StatueRotator.js", className: "StatueRotator" },
-    "clock-puzzle": { file: "ClockPuzzle.js", className: "ClockPuzzle" },
-    "lever-puzzle": { file: "LeverPuzzle.js", className: "LeverPuzzle" },
-    "match-puzzle": { file: "MatchPuzzle.js", className: "MatchPuzzle" },
-    "music-puzzle": { file: "MusicPuzzle.js", className: "MusicPuzzle" },
-    "cryptex-puzzle": { file: "CryptexPuzzle.js", className: "CryptexPuzzle" },
-    "timeline-puzzle": { file: "TimelinePuzzle.js", className: "TimelinePuzzle" },
-    "password-puzzle": { file: "PasswordPuzzle.js", className: "PasswordPuzzle" },
-    "text-password": { file: "TextPasswordPuzzle.js", className: "TextPasswordPuzzle" },
-    "mirror-puzzle": { file: "MirrorPuzzle.js", className: "MirrorPuzzle" }
-};
+
 
 let customTranslations = null;
 
@@ -101,26 +90,11 @@ async function applyUnlockAsGM(data) {
 
     if (config.successTileId) {
         const scene = game.scenes.get(data.sceneId) || canvas.scene;
+        // scene.tiles.get() возвращает уже TileDocument, а не плейсхолдер на канвасе
         const targetTile = scene?.tiles.get(config.successTileId);
-        if (targetTile && typeof targetTile.document?.trigger === "function") {
-            targetTile.document.trigger({ tokens: [], userId: data.senderId || game.user.id, method: "manual" });
+        if (targetTile && typeof targetTile.trigger === "function") {
+            targetTile.trigger({ tokens: [], userId: data.senderId || game.user.id, method: "manual" });
         }
-    }
-}
-
-async function processPendingUnlocks() {
-    const storageKey = `enigma-box-pending-${game.world.id}`;
-    let pending = [];
-    try {
-        pending = JSON.parse(localStorage.getItem(storageKey) || "[]");
-    } catch (e) {
-        pending = [];
-    }
-    if (!Array.isArray(pending) || pending.length === 0) return;
-
-    localStorage.removeItem(storageKey);
-    for (const item of pending) {
-        await applyUnlockAsGM(item);
     }
 }
 
@@ -192,6 +166,14 @@ function syncDocumentFlagUpdate(doc, changed) {
     delete doc._enigmaLocalState;
     const cfg = doc.getFlag(MODULE_ID, "config");
     if (cfg?.isActive) doc.enigmaSolved = false;
+
+    // Открытые окна загадки этого объекта перерисовываются, чтобы все видели
+    // одно и то же состояние (в том числе изменения, которые сделал ГМ).
+    Object.values(ui.windows).forEach(win => {
+        if (win.document?.id === doc.id && win.options?.classes?.includes("enigma-box-window") && win.rendered) {
+            win.render(false);
+        }
+    });
 }
 
 Hooks.once("init", () => {
@@ -232,10 +214,6 @@ Hooks.once("ready", async () => {
         } else {
             refreshMattRegistry();
         }
-    }
-
-    if (game.user.isGM && game.users.activeGM?.id === game.user.id) {
-        await processPendingUnlocks();
     }
 
     if (game.socket) {

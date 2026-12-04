@@ -361,3 +361,76 @@
     50% { transform: translateX(6px); }
     75% { transform: translateX(-4px); }
 }
+/* ==========================================
+   13. ТРУБЫ (Pipe Puzzle)
+========================================== */
+.pipe-grid { display: grid; justify-content: center; margin: 0 auto; gap: 0; }
+.pipe-cell { position: relative; display: flex; align-items: center; justify-content: center; background-size: cover; }
+.pipe-cell.rotatable { background-color: rgba(30, 26, 22, 0.85); box-shadow: inset 0 0 0 1px rgba(110, 86, 50, 0.6); cursor: pointer; }
+.pipe-cell.rotatable:hover { filter: brightness(1.2); }
+.pipe-cell.type-start, .pipe-cell.type-fin { background-color: rgba(30, 26, 22, 0.55); border-radius: 8px; }
+.pipe-piece { width: 100%; height: 100%; transition: transform 0.2s ease; pointer-events: none; }
+.pipe-piece img { width: 100%; height: 100%; border: none; object-fit: cover; }
+.pipe-svg { width: 100%; height: 100%; display: block; }
+.pipe-svg .pipe-body { fill: #8a8f96; transition: fill 0.3s ease; }
+.pipe-svg .pipe-inner { fill: #2a2622; }
+.pipe-cell.wet .pipe-svg .pipe-body { fill: #3fa7e0; }
+.pipe-cell.wet .pipe-piece img { filter: drop-shadow(0 0 6px #3fa7e0) brightness(1.15); }
+.pipe-cell.type-fin.wet { box-shadow: 0 0 14px 2px #3fa7e0; }
+
+/* ==========================================
+   14. МОЗАИКА / ОСКОЛКИ (Mosaic)
+========================================== */
+.mosaic-area { position: relative; margin: 0 auto; background: rgba(0, 0, 0, 0.12); border-radius: 8px; overflow: hidden; user-select: none; touch-action: none; }
+.mosaic-board { position: absolute; border: 2px dashed rgba(120, 46, 34, 0.55); background: rgba(0, 0, 0, 0.1); box-sizing: border-box; }
+.mosaic-piece { position: absolute; cursor: grab; transition: transform 0.2s ease; filter: drop-shadow(2px 4px 4px rgba(0, 0, 0, 0.55)); }
+.mosaic-piece.dragging { cursor: grabbing; transition: none; filter: drop-shadow(6px 10px 8px rgba(0, 0, 0, 0.6)); }
+.mosaic-piece.locked { cursor: default; filter: none; }
+.mosaic-shape { width: 100%; height: 100%; background-repeat: no-repeat; }
+.material-glass .mosaic-piece:not(.locked) .mosaic-shape { box-shadow: inset 0 0 6px rgba(255, 255, 255, 0.55); }
+.material-paper .mosaic-piece:not(.locked) { filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.45)); }
+
+/* ==========================================
+   15. ВЗЛОМ ЗАМКА (Lockpick)
+========================================== */
+.lockpick-board { display: inline-block; padding: 18px 24px; background: rgba(20, 18, 16, 0.88); background-size: cover; background-position: center; border: 2px solid #7c6238; border-radius: 8px; }
+.lockpick-pins { display: flex; gap: 14px; justify-content: center; }
+.lockpick-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.lockpick-btn { width: 40px; height: 28px; line-height: 1; padding: 0; background: #3a2f24; color: #e8d9b0; border: 1px solid #7c6238; }
+.lockpick-btn:hover { background: #5a4632; }
+.lockpick-track { position: relative; width: 34px; background: linear-gradient(90deg, #1c1916, #2c2722, #1c1916); border-radius: 6px; box-shadow: inset 0 0 8px #000; }
+.lockpick-line { position: absolute; left: -6px; right: -6px; height: 2px; background: #d4a94a; box-shadow: 0 0 6px #d4a94a; z-index: 2; }
+.lockpick-pin { position: absolute; left: 5px; width: 24px; height: 40px; border-radius: 5px; background: linear-gradient(90deg, #8c8f94, #d6d9de, #8c8f94); transition: top 0.15s ease; }
+.lockpick-pin.free { background: linear-gradient(90deg, #8a6a2c, #e2bd6a, #8a6a2c); }
+.lockpick-pin.aligned { box-shadow: 0 0 10px 2px #6fd36f; }
+
+/* ==========================================
+   16. ДЕШИФРОВКА (Cipher)
+========================================== */
+.cipher-sheet { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 22px; padding: 22px; background-size: cover; background-position: center; border-radius: 6px; }
+.cipher-word { display: flex; gap: 4px; align-items: flex-end; }
+.cipher-slot { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.cipher-glyph { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #2b1d12; }
+.cipher-glyph img { max-width: 100%; max-height: 100%; border: none; }
+.cipher-input { width: 30px !important; height: 34px; text-align: center; font-size: 20px; text-transform: uppercase; background: rgba(255, 255, 255, 0.35) !important; border: none !important; border-bottom: 2px solid #4a3d31 !important; border-radius: 0 !important; }
+.cipher-punct { font-size: 22px; padding-bottom: 6px; }
+
+/* ==========================================
+   17. ВЕСЫ (Scale)
+========================================== */
+.scale-stage { position: relative; height: 300px; margin: 0 auto 14px; background-size: cover; background-position: center; border-radius: 8px; overflow: hidden; }
+.scale-stand { position: absolute; left: 50%; top: 46px; bottom: 10px; width: 14px; transform: translateX(-50%); background: linear-gradient(90deg, #5a4128, #9a7446, #5a4128); border-radius: 4px; }
+.scale-stand::after { content: ""; position: absolute; bottom: 0; left: 50%; width: 120px; height: 14px; transform: translateX(-50%); background: #5a4128; border-radius: 6px; }
+.scale-beam { position: absolute; left: 50%; height: 10px; margin-top: -5px; background: linear-gradient(#b8924f, #7a5a2c); border-radius: 5px; transform-origin: center; transition: transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1); z-index: 2; }
+.scale-pivot { position: absolute; left: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; background: #d4a94a; border-radius: 50%; z-index: 3; }
+.scale-pan { position: absolute; width: 140px; transform: translateX(-50%); transition: top 0.6s cubic-bezier(0.3, 1.4, 0.5, 1); z-index: 1; }
+.scale-strings { height: 70px; margin: 0 auto; width: 100px; background: linear-gradient(to bottom right, transparent 49%, #4a3d31 50%, transparent 51%) left / 50% 100% no-repeat, linear-gradient(to bottom left, transparent 49%, #4a3d31 50%, transparent 51%) right / 50% 100% no-repeat; }
+.scale-dish { min-height: 44px; display: flex; flex-wrap: wrap-reverse; gap: 4px; justify-content: center; align-content: flex-start; padding: 6px; background: linear-gradient(#c9a25c, #8a6630); border-radius: 0 0 70px 70px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4); }
+.scale-sum { margin-top: 4px; font-size: 13px; font-weight: bold; }
+.scale-weight { min-width: 30px; height: 26px; padding: 0 6px; line-height: 24px; font-weight: bold; color: #f3e6c4; background: linear-gradient(#5b5f66, #33363b); border: 1px solid #1d1f22; border-radius: 4px 4px 8px 8px; }
+.scale-pan button.scale-weight { cursor: pointer; }
+.scale-weight.sample { background: linear-gradient(#7a3a2a, #4a1f15); }
+.scale-pool { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.scale-pool-item { display: flex; align-items: center; gap: 2px; }
+.scale-put { width: 26px; height: 26px; padding: 0; line-height: 1; }
+.scale-clear { width: auto; flex: 0 0 auto; }

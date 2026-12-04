@@ -1,0 +1,19 @@
+<div class="puzzle-inner-content">
+    <h1>{{docName}}</h1>
+    {{#if description}}<p class="enigma-desc">{{{description}}}</p>{{/if}}
+
+    <div class="lockpick-board" {{#if bgImg}}style="background-image: url('{{{bgImg}}}');"{{/if}}>
+        <div class="lockpick-pins">
+            {{#each pins as |pin|}}
+                <div class="lockpick-col">
+                    <button type="button" class="lockpick-btn" data-index="{{pin.index}}" data-dir="up"><i class="fas fa-chevron-up"></i></button>
+                    <div class="lockpick-track" style="height: {{../trackH}}px;">
+                        <div class="lockpick-line" style="top: {{../lineY}}px;"></div>
+                        <div class="lockpick-pin {{#if pin.aligned}}aligned{{/if}} {{#if pin.free}}free{{/if}}" style="top: {{pin.top}}px;"></div>
+                    </div>
+                    <button type="button" class="lockpick-btn" data-index="{{pin.index}}" data-dir="down"><i class="fas fa-chevron-down"></i></button>
+                </div>
+            {{/each}}
+        </div>
+    </div>
+</div>
