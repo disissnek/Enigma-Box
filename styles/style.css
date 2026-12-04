@@ -660,3 +660,67 @@
 /* Сворачиваемый блок «Картинки и звуки» в настройках */
 .enigma-box-config details.enigma-look { margin: 10px 0 4px; padding: 4px 8px; border: 1px solid rgba(0, 0, 0, 0.2); border-radius: 4px; }
 .enigma-box-config details.enigma-look > summary { cursor: pointer; font-weight: bold; padding: 4px 0; }
+
+/* ==========================================
+   24. СДВИЖНЫЕ ПЛИТКИ (Sliding Tiles)
+========================================== */
+.slide-frame { position: relative; display: flex; justify-content: center; align-items: flex-start; gap: 18px; }
+.slide-board { position: relative; padding: 0; background: #1b1a19; border: 8px solid #5c4a30; border-radius: 6px; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55), inset 0 0 20px #000; box-sizing: content-box; }
+.slide-tile { position: absolute; box-sizing: border-box; cursor: pointer; background-repeat: no-repeat; border: 1px solid rgba(0, 0, 0, 0.55); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.2), inset -2px -2px 3px rgba(0, 0, 0, 0.45); transition: left 0.16s ease, top 0.16s ease, opacity 0.6s ease; }
+.slide-tile:hover { filter: brightness(1.12); }
+.slide-tile.empty { opacity: 0; pointer-events: none; }
+.slide-board.solved .slide-tile { border-color: transparent; box-shadow: none; cursor: default; }
+.slide-board.solved .slide-tile.empty { opacity: 1; }
+.slide-tile span { position: absolute; left: 4px; top: 2px; font-size: 13px; font-weight: bold; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+.slide-preview { flex: 0 0 auto; width: 110px; height: 110px; margin-top: 10px; background-size: cover; border: 4px solid #e9dbba; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6); transform: rotate(4deg); pointer-events: none; }
+.slide-controls { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.slide-hint { flex: 1 1 auto; font-size: 12px; font-style: italic; opacity: 0.75; text-align: left; }
+.slide-moves { font-weight: bold; white-space: nowrap; }
+
+/* ==========================================
+   25. ТАНГРАМ (Tangram)
+========================================== */
+.tangram-table { display: flex; justify-content: center; padding: 8px; border-radius: 8px; background: linear-gradient(160deg, #6b4a2b, #4a301a); border: 3px solid #2a170b; box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.6); }
+.tangram-table.recording { outline: 2px dashed #d4a94a; }
+.tangram-svg { display: block; max-width: 100%; height: auto; user-select: none; touch-action: none; }
+.tangram-divider { stroke: rgba(0, 0, 0, 0.35); stroke-width: 2; stroke-dasharray: 6 6; }
+.tangram-silhouette polygon { fill: #1e1611; stroke: #1e1611; stroke-width: 1.2; stroke-linejoin: round; }
+.tangram-silhouette.outline polygon { stroke: rgba(255, 230, 180, 0.25); stroke-width: 1; }
+.tangram-name { fill: #f1e2bf; font-size: 15px; font-style: italic; }
+.tangram-piece { cursor: grab; stroke: #2a170b; stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(2px 3px 2px rgba(0, 0, 0, 0.5)); transition: filter 0.15s ease; }
+.tangram-piece:hover { filter: drop-shadow(2px 3px 2px rgba(0, 0, 0, 0.5)) brightness(1.12); }
+.tangram-piece.locked { cursor: default; filter: none; }
+.tangram-controls { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.tangram-hint { flex: 1 1 auto; font-size: 12px; font-style: italic; opacity: 0.75; text-align: left; }
+.tangram-controls button { width: auto; flex: 0 0 auto; }
+.tangram-controls button.active { background: #d4a94a; color: #2b1d12; }
+
+/* ==========================================
+   26. ШЕСТЕРЁНКИ (Gears)
+========================================== */
+.gears-box { display: flex; justify-content: center; padding: 8px; border-radius: 8px; background-color: #2a241e; background-size: cover; border: 3px solid #4a3d2b; box-shadow: inset 0 0 20px #000; }
+.gears-svg { display: block; max-width: 100%; height: auto; user-select: none; touch-action: none; }
+.gears-board { fill: rgba(60, 52, 44, 0.75); stroke: #6b5a40; stroke-width: 2; }
+.gears-tray { fill: rgba(20, 16, 12, 0.6); }
+.gears-peg { fill: #c9a24e; stroke: #4a3418; stroke-width: 2; }
+.gear path { fill: #8d9399; stroke: #2a2d31; stroke-width: 1.5; }
+.gear.size-S path { fill: #b38b3e; }
+.gear.size-L path { fill: #6f747a; }
+.gear.fixed path { fill: #9c6b2e; }
+.gear.fixed.target path { fill: #7a8a5a; }
+.gear-hub { fill: #2a2d31; stroke: #c9a24e; stroke-width: 2; }
+.gear-crank { fill: #5a3d1c; }
+.gear-knob { fill: #c9a24e; stroke: #4a3418; stroke-width: 2; }
+.gear-arrow { fill: #e8d9b0; stroke: #2a2d31; stroke-width: 1.5; }
+.gear.movable { cursor: grab; filter: drop-shadow(1px 3px 2px rgba(0, 0, 0, 0.6)); }
+.gear.movable:hover path { filter: brightness(1.15); }
+.gear-spin.cw { animation: gear-cw linear infinite; }
+.gear-spin.ccw { animation: gear-ccw linear infinite; }
+@keyframes gear-cw { to { transform: rotate(360deg); } }
+@keyframes gear-ccw { to { transform: rotate(-360deg); } }
+.gears-box.jammed .gear.placed path { fill: #9a5a4a; }
+.gears-box.solved { box-shadow: inset 0 0 20px #000, 0 0 14px rgba(212, 169, 74, 0.7); }
+.gears-controls { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.gears-hint { flex: 1 1 auto; font-size: 12px; font-style: italic; opacity: 0.8; text-align: left; }
+.gears-jam { color: #8b1a1a; font-style: normal; }
+.gears-controls button { width: auto; flex: 0 0 auto; }

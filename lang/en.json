@@ -47,7 +47,10 @@
             "logic-grid": "Logic Grid",
             "music-box": "Music Box",
             "rune-plates": "Rune Plates",
-            "spot-difference": "Flawed Portraits (differences / hidden objects)"
+            "spot-difference": "Flawed Portraits (differences / hidden objects)",
+            "sliding-tiles": "Sliding Tiles",
+            "tangram": "Tangram",
+            "gears": "Gears"
         },
         "ItemLock": {
             "SlotCount": "Number of slots (1-5)",
@@ -355,6 +358,43 @@
             "Reset": "Reset finds",
             "DefaultItems": "Barrel\nLantern\nVase\nWagon wheel\nAshtray\nOval portrait"
         },
-        "ConfigLookSection": "Images and sounds"
+        "ConfigLookSection": "Images and sounds",
+        "SlidingTilesPuzzle": {
+            "Image": "Image",
+            "Difficulty": "Difficulty",
+            "Easy": "Easy (3×3)",
+            "Medium": "Medium (4×4)",
+            "Hard": "Hard (5×5)",
+            "ShowNumbers": "Numbers on tiles",
+            "ShowPreview": "Show a reference picture in the corner",
+            "Sound": "Slide sound",
+            "Moves": "Moves: {n}",
+            "Hint": "Click a tile next to the gap to slide it. Clicking a tile in the same row or column slides the whole line."
+        },
+        "TangramPuzzle": {
+            "Figure": "Figure",
+            "Square": "Square",
+            "Custom": "Custom (recorded by the GM)",
+            "FigureHint": "The GM builds a custom figure right in the puzzle window: \"Record figure\", then \"Save figure\".",
+            "FigureName": "Silhouette caption",
+            "ShowOutline": "Show piece outlines inside the silhouette (easier)",
+            "Hint": "Drag pieces onto the silhouette. Right-click to rotate, Shift + right-click to flip. A piece in the right place snaps.",
+            "Record": "Record figure",
+            "SaveFigure": "Save figure",
+            "RecordHint": "Build a figure from all 7 pieces (corners snap to each other) and press \"Save figure\".",
+            "Reset": "Scatter again",
+            "Saved": "Figure saved — players will now build it."
+        },
+        "GearsPuzzle": {
+            "Difficulty": "Difficulty",
+            "Easy": "Easy (2 gears)",
+            "Medium": "Medium (3 gears)",
+            "Hard": "Hard (4 gears, many decoys)",
+            "Sound": "Gear sound",
+            "BgImg": "Background",
+            "Hint": "Place gears on the axles so the driver (with the crank) turns the target (with the arrow). Right-click removes a gear.",
+            "Jam": "The mechanism is jammed: some gears overlap or mesh the wrong way.",
+            "Reset": "Remove all"
+        }
     }
 }

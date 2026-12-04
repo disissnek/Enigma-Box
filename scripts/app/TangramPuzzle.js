@@ -1,0 +1,248 @@
+import { BasePuzzleLock } from "./BasePuzzleLock.js";
+import { enigmaLocalize } from "../main.js";
+
+const MODULE_ID = "enigma-box";
+const UNIT = 32;                 // пикселей в единице
+const AREA_W = 22, AREA_H = 11;  // игровой стол в единицах: слева силуэт, справа запас деталей
+const SNAP = 0.45;               // насколько близко (в единицах) деталь должна лечь к месту
+
+// Семь деталей классического танграма в собранном квадрате 4×4.
+const PIECES = [
+    { id: "L1", kind: "L", pts: [[0, 0], [4, 0], [2, 2]], color: "#b5793a" },
+    { id: "L2", kind: "L", pts: [[0, 0], [2, 2], [0, 4]], color: "#a0662c" },
+    { id: "M", kind: "M", pts: [[4, 2], [4, 4], [2, 4]], color: "#c58c4a" },
+    { id: "Q", kind: "Q", pts: [[2, 2], [3, 1], [4, 2], [3, 3]], color: "#8c5a2b" },
+    { id: "S1", kind: "S", pts: [[3, 1], [4, 0], [4, 2]], color: "#d4a061" },
+    { id: "S2", kind: "S", pts: [[2, 2], [3, 3], [1, 3]], color: "#cf9752" },
+    { id: "P", kind: "P", pts: [[0, 4], [1, 3], [3, 3], [2, 4]], color: "#99602a" }
+];
+const centroid = (pts) => [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length];
+PIECES.forEach(p => {
+    p.c = centroid(p.pts);
+    p.local = p.pts.map(([x, y]) => [x - p.c[0], y - p.c[1]]);   // вершины относительно центра детали
+});
+
+// Готовые фигуры: где стоит каждая деталь (центр, поворот в градусах, отражение).
+// Квадрат — сами детали на своих местах.
+const PRESETS = {
+    square: PIECES.map(p => ({ id: p.id, x: p.c[0], y: p.c[1], rot: 0, flip: false }))
+};
+
+export class TangramPuzzle extends BasePuzzleLock {
+    static get APP_ID() { return "tangram"; }
+
+    get unlockSound() {
+        return "modules/enigma-box/sounds/unlock02.ogg";
+    }
+
+    static get defaultOptions() {
+        return foundry.utils.mergeObject(super.defaultOptions, { width: AREA_W * UNIT + 50 });
+    }
+
+    static get formConfiguration() {
+        return {
+            inputs: [
+                {
+                    name: "figure", label: "ENIGMA.TangramPuzzle.Figure", type: "select", value: "square",
+                    options: [
+                        { value: "square", label: "ENIGMA.TangramPuzzle.Square" },
+                        { value: "custom", label: "ENIGMA.TangramPuzzle.Custom" }
+                    ],
+                    hint: "ENIGMA.TangramPuzzle.FigureHint"
+                },
+                { name: "figureName", label: "ENIGMA.TangramPuzzle.FigureName", type: "text", value: "" },
+                { name: "showOutline", label: "ENIGMA.TangramPuzzle.ShowOutline", type: "checkbox", value: false }
+            ]
+        };
+    }
+
+    // ---------- Геометрия ----------
+
+    static vertices(piece, pl) {
+        const base = PIECES.find(p => p.id === piece);
+        const a = (pl.rot || 0) * Math.PI / 180;
+        const cos = Math.cos(a), sin = Math.sin(a);
+        return base.local.map(([x, y]) => {
+            const fx = pl.flip ? -x : x;
+            return [pl.x + fx * cos - y * sin, pl.y + fx * sin + y * cos];
+        });
+    }
+
+    /** Деталь совпадает с местом, если каждая её вершина лежит рядом с какой-то вершиной места (так учитываются симметрии). */
+    static matches(vA, vB, tol = SNAP) {
+        return vA.length === vB.length && vA.every(([x, y]) => vB.some(([u, v]) => Math.hypot(x - u, y - v) < tol));
+    }
+
+    /** Фигура-цель: готовая или записанная ГМом. Сдвигаем её в центр левой части стола. */
+    _target() {
+        const cfg = this.config;
+        let places = PRESETS.square;
+        if (cfg.figure === "custom" && Array.isArray(cfg.tangramFigure) && cfg.tangramFigure.length === PIECES.length) places = cfg.tangramFigure;
+        const all = places.flatMap(pl => TangramPuzzle.vertices(pl.id, pl));
+        const minX = Math.min(...all.map(p => p[0])), maxX = Math.max(...all.map(p => p[0]));
+        const minY = Math.min(...all.map(p => p[1])), maxY = Math.max(...all.map(p => p[1]));
+        const dx = 5 - (minX + maxX) / 2, dy = AREA_H / 2 - (minY + maxY) / 2;
+        return places.map(pl => ({ ...pl, x: pl.x + dx, y: pl.y + dy }));
+    }
+
+    static scatter() {
+        // Запас — справа, по слотам 2 ряда × 4.
+        const slots = [];
+        for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) slots.push([12.2 + c * 2.6, 2.8 + r * 5]);
+        slots.sort(() => Math.random() - 0.5);
+        return PIECES.map((p, i) => ({ id: p.id, x: slots[i][0], y: slots[i][1], rot: 45 * Math.floor(Math.random() * 8), flip: false, locked: false }));
+    }
+
+    async getData() {
+        const data = await super.getData();
+        const target = this._target();
+        const sig = target.map(t => `${t.id}:${t.x.toFixed(2)},${t.y.toFixed(2)},${t.rot},${t.flip ? 1 : 0}`).join("|");
+        const state = await this.ensureState("tangram", sig, () => ({ pieces: TangramPuzzle.scatter() }));
+        const st = state.tangram;
+        const pts = (v) => v.map(([x, y]) => `${(x * UNIT).toFixed(1)},${(y * UNIT).toFixed(1)}`).join(" ");
+
+        data.description = this.config.description || "";
+        data.w = AREA_W * UNIT;
+        data.h = AREA_H * UNIT;
+        data.divider = 10.5 * UNIT;
+        data.silhouette = target.map(t => ({ points: pts(TangramPuzzle.vertices(t.id, t)) }));
+        data.showOutline = BasePuzzleLock.toBool(this.config.showOutline);
+        data.pieces = st.pieces.map(pl => {
+            const base = PIECES.find(p => p.id === pl.id);
+            return { id: pl.id, color: base.color, locked: !!pl.locked, points: pts(TangramPuzzle.vertices(pl.id, pl)) };
+        });
+        data.figureName = String(this.config.figureName || "").trim();
+        data.isGM = game.user.isGM;
+        data.recording = game.user.isGM && this._recording;
+        data.t = {
+            hint: enigmaLocalize("ENIGMA.TangramPuzzle.Hint"),
+            record: enigmaLocalize("ENIGMA.TangramPuzzle.Record"),
+            saveFigure: enigmaLocalize("ENIGMA.TangramPuzzle.SaveFigure"),
+            recordHint: enigmaLocalize("ENIGMA.TangramPuzzle.RecordHint"),
+            reset: enigmaLocalize("ENIGMA.TangramPuzzle.Reset")
+        };
+        return data;
+    }
+
+    /** Если деталь легла рядом с подходящим свободным местом — прилипает к нему. */
+    _trySnap(st, pl) {
+        if (this._recording) return false;
+        const target = this._target();
+        const mine = TangramPuzzle.vertices(pl.id, pl);
+        const kind = PIECES.find(p => p.id === pl.id).kind;
+        const taken = st.pieces.filter(o => o.locked && o !== pl).map(o => TangramPuzzle.vertices(o.id, o));
+        for (const t of target) {
+            if (PIECES.find(p => p.id === t.id).kind !== kind) continue;
+            const tv = TangramPuzzle.vertices(t.id, t);
+            if (taken.some(v => TangramPuzzle.matches(v, tv, 0.05))) continue;
+            if (TangramPuzzle.matches(mine, tv)) {
+                Object.assign(pl, { x: t.x, y: t.y, rot: t.rot, flip: t.flip, locked: true });
+                // Повёрнутая/отражённая деталь могла совпасть за счёт симметрии — берём её собственные координаты места.
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Запись фигуры ГМом: деталь притягивается вершиной к ближайшей вершине соседней детали — так легко сложить фигуру без щелей. */
+    _magnet(st, pl) {
+        const mine = TangramPuzzle.vertices(pl.id, pl);
+        let best = null;
+        for (const o of st.pieces) {
+            if (o === pl) continue;
+            for (const [u, v] of TangramPuzzle.vertices(o.id, o)) {
+                for (const [x, y] of mine) {
+                    const d = Math.hypot(u - x, v - y);
+                    if (d < 0.5 && (!best || d < best.d)) best = { d, dx: u - x, dy: v - y };
+                }
+            }
+        }
+        if (best) { pl.x += best.dx; pl.y += best.dy; }
+    }
+
+    async _commit(state) {
+        await this.savePuzzleState(state);
+        this.render(false);
+        if (!this._recording && state.tangram.pieces.every(p => p.locked)) {
+            this._unlocking = true;
+            setTimeout(async () => { this._unlocking = false; await this.onUnlock(); }, 900);
+        }
+    }
+
+    activateListeners(html) {
+        super.activateListeners(html);
+        const root = html[0] ?? html;
+        const svg = root.querySelector(".tangram-svg");
+        if (!svg) return;
+
+        root.querySelectorAll(".tangram-piece:not(.locked)").forEach(el => {
+            const id = el.dataset.id;
+
+            el.addEventListener("pointerdown", (ev) => {
+                if (ev.button !== 0 || this._unlocking) return;
+                ev.preventDefault();
+                el.parentNode.appendChild(el);   // наверх (до захвата указателя — иначе захват сбрасывается)
+                el.setPointerCapture(ev.pointerId);
+                const scale = svg.getBoundingClientRect().width / (AREA_W * UNIT);
+                const sx = ev.clientX, sy = ev.clientY;
+                const move = (e) => { el.setAttribute("transform", `translate(${(e.clientX - sx) / scale} ${(e.clientY - sy) / scale})`); };
+                const up = async (e) => {
+                    el.removeEventListener("pointermove", move);
+                    el.removeEventListener("pointerup", up);
+                    if (Math.hypot(e.clientX - sx, e.clientY - sy) < 3) { el.removeAttribute("transform"); return; }
+                    const state = this.getPuzzleState();
+                    const pl = state.tangram?.pieces.find(p => p.id === id);
+                    if (!pl) return;
+                    pl.x = Math.max(0.5, Math.min(AREA_W - 0.5, pl.x + (e.clientX - sx) / scale / UNIT));
+                    pl.y = Math.max(0.5, Math.min(AREA_H - 0.5, pl.y + (e.clientY - sy) / scale / UNIT));
+                    if (this._recording) this._magnet(state.tangram, pl);
+                    if (this._trySnap(state.tangram, pl)) this.playSound("modules/enigma-box/sounds/lock_small01.ogg", 0.6);
+                    else this.playSound("modules/enigma-box/sounds/tileputdown.ogg", 0.4);
+                    await this._commit(state);
+                };
+                el.addEventListener("pointermove", move);
+                el.addEventListener("pointerup", up);
+            });
+
+            // Правый клик — повернуть на 45°, Shift + правый клик — перевернуть (нужно параллелограмму).
+            el.addEventListener("contextmenu", async (ev) => {
+                ev.preventDefault();
+                if (this._unlocking) return;
+                const state = this.getPuzzleState();
+                const pl = state.tangram?.pieces.find(p => p.id === id);
+                if (!pl) return;
+                if (ev.shiftKey) pl.flip = !pl.flip;
+                else pl.rot = ((pl.rot || 0) + 45) % 360;
+                if (this._trySnap(state.tangram, pl)) this.playSound("modules/enigma-box/sounds/lock_small01.ogg", 0.6);
+                else this.playSound("modules/enigma-box/sounds/woodsqueak_a.ogg", 0.35);
+                await this._commit(state);
+            });
+        });
+
+        // ГМ: записать свою фигуру — сложить её из деталей и нажать «Сохранить».
+        root.querySelector(".tangram-record")?.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            this._recording = !this._recording;
+            this.render(false);
+        });
+        root.querySelector(".tangram-save")?.addEventListener("click", async (ev) => {
+            ev.preventDefault();
+            const st = this.getPuzzleState().tangram;
+            const config = foundry.utils.deepClone(this.document.getFlag(MODULE_ID, "config") || {});
+            config.tangramFigure = st.pieces.map(p => ({ id: p.id, x: p.x, y: p.y, rot: p.rot || 0, flip: !!p.flip }));
+            config.figure = "custom";
+            delete config.state;
+            this._recording = false;
+            await this.document.setFlag(MODULE_ID, "config", config);
+            ui.notifications.info(enigmaLocalize("ENIGMA.TangramPuzzle.Saved"));
+            this.render(false);
+        });
+        root.querySelector(".tangram-reset")?.addEventListener("click", async (ev) => {
+            ev.preventDefault();
+            const state = this.getPuzzleState();
+            state.tangram = { ...state.tangram, pieces: TangramPuzzle.scatter() };
+            await this.savePuzzleState(state);
+            this.render(false);
+        });
+    }
+}

@@ -1,0 +1,37 @@
+<div class="puzzle-inner-content">
+    <h1>{{docName}}</h1>
+    {{#if description}}<p class="enigma-desc">{{{description}}}</p>{{/if}}
+
+    <div class="gears-box {{#if solved}}solved{{/if}} {{#if jam}}jammed{{/if}}" {{#if bgImg}}style="background-image: url('{{{bgImg}}}');"{{/if}}>
+        <svg class="gears-svg" viewBox="0 0 {{w}} {{h}}" width="{{w}}" height="{{h}}">
+            <rect class="gears-board" x="0" y="0" width="{{w}}" height="{{boardH}}" rx="8"/>
+            <rect class="gears-tray" x="0" y="{{boardH}}" width="{{w}}" height="{{h}}"/>
+            {{#each pegs as |p|}}<circle class="gears-peg" cx="{{p.cx}}" cy="{{p.cy}}" r="6"/>{{/each}}
+
+            {{#each fixed as |f|}}
+                <g class="gear fixed {{f.kind}}" transform="translate({{f.cx}} {{f.cy}})">
+                    <g class="gear-spin {{f.spin}}" style="animation-duration: {{f.dur}}s;">
+                        <path d="{{f.path}}"/>
+                        <circle class="gear-hub" r="{{f.hub}}"/>
+                        {{#if (eq f.kind 'driver')}}<rect class="gear-crank" x="-4" y="-34" width="8" height="34" rx="3"/><circle class="gear-knob" cy="-34" r="7"/>{{/if}}
+                        {{#if (eq f.kind 'target')}}<path class="gear-arrow" d="M0 -30 L9 -12 L3 -12 L3 10 L-3 10 L-3 -12 L-9 -12 Z"/>{{/if}}
+                    </g>
+                </g>
+            {{/each}}
+
+            {{#each gears as |g|}}
+                <g class="gear movable {{#if g.placed}}placed{{/if}} size-{{g.size}}" data-id="{{g.id}}" data-cx="{{g.cx}}" data-cy="{{g.cy}}" transform="translate({{g.cx}} {{g.cy}})">
+                    <g class="gear-spin {{g.spin}}" style="animation-duration: {{g.dur}}s;">
+                        <path d="{{g.path}}"/>
+                        <circle class="gear-hub" r="{{g.hub}}"/>
+                    </g>
+                </g>
+            {{/each}}
+        </svg>
+    </div>
+
+    <div class="gears-controls">
+        <span class="gears-hint">{{#if jam}}<b class="gears-jam">{{t.jam}}</b>{{else}}{{t.hint}}{{/if}}</span>
+        <button type="button" class="gears-reset"><i class="fas fa-undo"></i> {{t.reset}}</button>
+    </div>
+</div>

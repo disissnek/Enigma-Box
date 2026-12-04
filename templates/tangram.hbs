@@ -1,0 +1,28 @@
+<div class="puzzle-inner-content">
+    <h1>{{docName}}</h1>
+    {{#if description}}<p class="enigma-desc">{{{description}}}</p>{{/if}}
+
+    <div class="tangram-table {{#if recording}}recording{{/if}}">
+        <svg class="tangram-svg" viewBox="0 0 {{w}} {{h}}" width="{{w}}" height="{{h}}">
+            <line class="tangram-divider" x1="{{divider}}" y1="10" x2="{{divider}}" y2="{{h}}"/>
+            <g class="tangram-silhouette {{#if showOutline}}outline{{/if}}">
+                {{#each silhouette as |s|}}<polygon points="{{s.points}}"/>{{/each}}
+            </g>
+            {{#if figureName}}<text class="tangram-name" x="{{divider}}" y="22" text-anchor="end" dx="-12">{{figureName}}</text>{{/if}}
+            <g class="tangram-pieces">
+                {{#each pieces as |p|}}
+                    <polygon class="tangram-piece {{#if p.locked}}locked{{/if}}" data-id="{{p.id}}" points="{{p.points}}" style="fill: {{p.color}};"/>
+                {{/each}}
+            </g>
+        </svg>
+    </div>
+
+    <div class="tangram-controls">
+        <span class="tangram-hint">{{#if recording}}{{t.recordHint}}{{else}}{{t.hint}}{{/if}}</span>
+        {{#if isGM}}
+            <button type="button" class="tangram-reset"><i class="fas fa-undo"></i> {{t.reset}}</button>
+            {{#if recording}}<button type="button" class="tangram-save active"><i class="fas fa-save"></i> {{t.saveFigure}}</button>{{/if}}
+            <button type="button" class="tangram-record {{#if recording}}active{{/if}}"><i class="fas fa-shapes"></i> {{t.record}}</button>
+        {{/if}}
+    </div>
+</div>
