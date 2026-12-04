@@ -3,6 +3,20 @@ import { PUZZLE_REGISTRY, PUZZLE_TYPES, normalizeModulePath } from "../registry.
 
 const MODULE_ID = "enigma-box";
 
+/** Поля настроек конкретного типа загадки. */
+async function inputsForType(type, config) {
+    const entry = PUZZLE_REGISTRY[type];
+    if (!entry) return [];
+    try {
+        const mod = await import(`./${entry.file}`);
+        const PuzzleClass = mod[entry.className];
+        if (typeof PuzzleClass?.formInputs === "function") return PuzzleClass.formInputs(config);
+        return PuzzleClass?.formConfiguration?.inputs || [];
+    } catch (err) {
+        return [];
+    }
+}
+
 export class EnigmaConfig extends FormApplication {
     constructor(document) {
         super();
@@ -95,8 +109,26 @@ export class EnigmaConfig extends FormApplication {
         super.activateListeners(html);
         html.find('select[name="type"]').change(async (event) => {
             event.preventDefault();
-            const config = this.document.getFlag(MODULE_ID, "config") || {};
-            config.type = event.target.value;
+            const config = foundry.utils.deepClone(this.document.getFlag(MODULE_ID, "config") || {});
+            const newType = event.target.value;
+            const oldType = config.type;
+
+            // У разных загадок бывают поля с одинаковыми именами (startImg, bgImg…).
+            // Поэтому настройки каждого типа храним отдельно и при смене типа подставляем свои.
+            config.byType ??= {};
+            if (oldType) {
+                const saved = {};
+                for (const i of await inputsForType(oldType, config)) if (config[i.name] !== undefined) saved[i.name] = config[i.name];
+                config.byType[oldType] = saved;
+            }
+            const restore = config.byType[newType] || {};
+            for (const i of await inputsForType(newType, config)) {
+                if (restore[i.name] !== undefined) config[i.name] = restore[i.name];
+                else delete config[i.name];   // нет своих настроек — берутся значения по умолчанию
+            }
+            config.type = newType;
+
+            await this.document.unsetFlag(MODULE_ID, "config");
             await this.document.setFlag(MODULE_ID, "config", config);
             this.render(true);
         });
@@ -119,6 +151,12 @@ export class EnigmaConfig extends FormApplication {
         for (let [k, v] of Object.entries(formData)) {
             config[k] = normalizeModulePath(v);
         }
+        // Запоминаем настройки этого типа отдельно (см. смену типа выше).
+        config.byType ??= {};
+        const own = {};
+        for (const i of await inputsForType(config.type, config)) if (config[i.name] !== undefined) own[i.name] = config[i.name];
+        config.byType[config.type] = own;
+
         // Повторное включение загадки = чистый лист: старый прогресс игроков сбрасывается.
         if (!wasActive && config.isActive) {
             delete config.state;

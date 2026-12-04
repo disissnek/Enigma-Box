@@ -142,9 +142,9 @@
         "NeedGMNotice": "The puzzle is solved, but only the GM can open it. Ask the GM to join and try again.",
         "PipePuzzle": {
             "Difficulty": "Difficulty",
-            "Easy": "Easy (3×3)",
-            "Medium": "Medium (4×4)",
-            "Hard": "Hard (5×6)",
+            "Easy": "Easy (4×3)",
+            "Medium": "Medium (5×4, one branch)",
+            "Hard": "Hard (6×5, several branches)",
             "Sound": "Pipe turn sound",
             "BackImg": "Cell background",
             "ImgHint": "If an image field is empty, the pipe is drawn automatically. For custom images, set below how the pipe is drawn so that the image rotation matches the connections.",
@@ -164,7 +164,8 @@
             "TeeNoLeft": "no left exit (├)",
             "TeeNoUp": "no top exit (┬)",
             "TeeNoRight": "no right exit (┤)",
-            "TeeNoDown": "no bottom exit (┴)"
+            "TeeNoDown": "no bottom exit (┴)",
+            "Hint": "Click to rotate clockwise, right-click to rotate back. The water must reach the drain without leaking anywhere: close every branch with a cap."
         },
         "MosaicNotePuzzle": {
             "SourceImg": "Image",
@@ -224,7 +225,7 @@
         },
         "AlchemyPuzzle": {
             "Reagents": "Reagents",
-            "ReagentsHint": "One per line: Name | #color | vessel | image. Vessel: flask (default), jar or pouch. Everything except the name is optional. Decoy reagents are allowed.",
+            "ReagentsHint": "One per line: Name | vessel | #color | image. Vessel: \"bottle 1\"…\"bottle 8\" (built-in images), \"jar\" or \"pouch\". Colour and image are optional: bottles have their own colour. Decoy reagents are allowed.",
             "Recipe": "Recipe",
             "RecipeHint": "One step per line: a reagent name or an action — grind, stir, heat. Repeats: \"Salamander blood x2\".",
             "OrderMatters": "Order matters",
@@ -243,7 +244,8 @@
             "Btn_grind": "Grind",
             "Pour": "Pour out",
             "RuinedText": "The potion is ruined. Pour it out and start again.",
-            "EmptyLog": "The cauldron is empty."
+            "EmptyLog": "The cauldron is empty.",
+            "CauldronImg": "Cauldron"
         }
     }
 }

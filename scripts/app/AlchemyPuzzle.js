@@ -8,10 +8,11 @@ const ACTIONS = {
     grind: ["растолочь", "истолочь", "grind"]
 };
 const VESSELS = {
-    "склянка": "flask", "колба": "flask", "flask": "flask",
     "банка": "jar", "jar": "jar",
     "мешочек": "pouch", "мешок": "pouch", "pouch": "pouch"
 };
+// Цвета жидкости в готовых бутылях alch_bottle1–8 (если у реагента не указан свой цвет).
+const BOTTLE_COLORS = ["#ff8a1f", "#22d3b5", "#3aa0ff", "#e040d0", "#5a4cff", "#7ed321", "#ffd21f", "#ff3d7f"];
 const RUINED_COLOR = "#3b3426";
 const EMPTY_COLOR = "#2f4a5a";
 
@@ -43,12 +44,12 @@ export class AlchemyPuzzle extends BasePuzzleLock {
                 {
                     name: "reagents", label: "ENIGMA.AlchemyPuzzle.Reagents", type: "textarea", rows: 6,
                     hint: "ENIGMA.AlchemyPuzzle.ReagentsHint",
-                    value: "Лунный мох | #7fc8e8 | банка\nКровь саламандры | #c0392b\nКорень мандрагоры | #8a6d3b | мешочек\nПепел феникса | #e67e22 | банка\nРоса с кладбища | #9b9bb5"
+                    value: "Лунная роса | бутыль 3\nКровь саламандры | бутыль 8\nКорень мандрагоры | мешочек | #8a6d3b\nПепел феникса | бутыль 1\nСлеза дриады | бутыль 6\nЗвёздная пыль | бутыль 5"
                 },
                 {
                     name: "recipe", label: "ENIGMA.AlchemyPuzzle.Recipe", type: "textarea", rows: 5,
                     hint: "ENIGMA.AlchemyPuzzle.RecipeHint",
-                    value: "Лунный мох\nрастолочь\nКровь саламандры x2\nнагреть\nКорень мандрагоры"
+                    value: "Корень мандрагоры\nрастолочь\nЛунная роса\nКровь саламандры x2\nнагреть\nСлеза дриады"
                 },
                 { name: "orderMatters", label: "ENIGMA.AlchemyPuzzle.OrderMatters", type: "checkbox", value: true },
                 { name: "instantFail", label: "ENIGMA.AlchemyPuzzle.InstantFail", type: "checkbox", value: true },
@@ -56,7 +57,8 @@ export class AlchemyPuzzle extends BasePuzzleLock {
                 { name: "resultName", label: "ENIGMA.AlchemyPuzzle.ResultName", type: "text", value: "" },
                 { name: "resultColor", label: "ENIGMA.AlchemyPuzzle.ResultColor", type: "text", value: "#b06cff" },
                 { name: "addSound", label: "ENIGMA.AlchemyPuzzle.AddSound", type: "audiopicker", value: "modules/enigma-box/sounds/tileputdown.ogg" },
-                { name: "bgImg", label: "ENIGMA.AlchemyPuzzle.BgImg", type: "filepicker", value: "" }
+                { name: "cauldronImg", label: "ENIGMA.AlchemyPuzzle.CauldronImg", type: "filepicker", value: "modules/enigma-box/img/alch_cauldron.png" },
+                { name: "bgImg", label: "ENIGMA.AlchemyPuzzle.BgImg", type: "filepicker", value: "modules/enigma-box/img/backgir.jpg" }
             ]
         };
     }
@@ -70,11 +72,18 @@ export class AlchemyPuzzle extends BasePuzzleLock {
             const parts = line.split("|").map(s => s.trim());
             if (!parts[0]) return;
             const rest = parts.slice(1);
-            const color = rest.find(p => hexToRgb(p)) || "#88aa66";
-            const img = rest.find(p => /\.(png|jpe?g|webp|svg|gif)$/i.test(p)) || "";
-            // Сосуд: склянка (по умолчанию), банка — для сыпучего, мешочек — для трав и порошков.
-            const vesselWord = rest.map(norm).find(p => VESSELS[p]);
-            const vessel = vesselWord ? VESSELS[vesselWord] : "flask";
+            const n = list.length;
+            let img = rest.find(p => /\.(png|jpe?g|webp|svg|gif)$/i.test(p)) || "";
+            // Сосуд: бутыль 1–8 (готовые картинки), банка — для сыпучего, мешочек — для трав и порошков.
+            let vessel = "bottle";
+            let bottle = (n % 8) + 1;
+            for (const word of rest.map(norm)) {
+                const m = word.match(/^(?:бутыль|бутылка|склянка|колба|bottle|flask)\s*([1-8])?$/);
+                if (m) { vessel = "bottle"; if (m[1]) bottle = Number(m[1]); }
+                else if (VESSELS[word]) vessel = VESSELS[word];
+            }
+            if (!img && vessel === "bottle") img = `modules/enigma-box/img/alch_bottle${bottle}.png`;
+            const color = rest.find(p => hexToRgb(p)) || (vessel === "bottle" ? BOTTLE_COLORS[bottle - 1] : "#88aa66");
             list.push({ name: parts[0], key: norm(parts[0]), color, img, vessel });
         });
         return list;
@@ -171,15 +180,19 @@ export class AlchemyPuzzle extends BasePuzzleLock {
         };
 
         data.description = this.config.description || "";
-        data.bgImg = this.normalizeAssetPath(String(this.config.bgImg || "").trim());
-        data.reagents = s.reagents.map((r, i) => ({ ...r, index: i, isFlask: r.vessel === "flask", isJar: r.vessel === "jar", isPouch: r.vessel === "pouch", img: r.img ? this.normalizeAssetPath(r.img.includes("/") ? r.img : `modules/enigma-box/img/${r.img}`) : "" }));
+        data.bgImg = this.normalizeAssetPath(String(this.config.bgImg ?? "modules/enigma-box/img/backgir.jpg").trim());
+        data.reagents = s.reagents.map((r, i) => ({ ...r, index: i, isJar: r.vessel === "jar", isPouch: r.vessel === "pouch", img: r.img ? this.normalizeAssetPath(r.img.includes("/") ? r.img : `modules/enigma-box/img/${r.img}`) : "" }));
+        data.cauldronImg = this.normalizeAssetPath(String(this.config.cauldronImg || "modules/enigma-box/img/alch_cauldron.png").trim());
         data.liquid = st.done ? (String(this.config.resultColor || "").trim() || "#b06cff") : AlchemyPuzzle.liquidColor(s, st.steps, st.ruined);
         // Уровень жидкости растёт с каждым реагентом.
         const added = st.steps.filter(x => x.startsWith("r:")).length;
         const totalR = Math.max(1, s.recipe.filter(x => x.startsWith("r:")).length);
         const fill = st.done ? 1 : Math.min(1, 0.25 + 0.75 * added / totalR);
-        data.liquidY = Math.round(128 - fill * 68);
-        data.liquidRx = Math.round(78 - (data.liquidY - 44) * 0.35);
+        // Координаты под картинку котла (500×415): горловина и корпус.
+        data.bodyY = Math.round(372 - fill * 170);        // уровень, видимый сквозь стенку
+        data.surfY = Math.round(58 - fill * 18);           // поверхность в горловине
+        data.surfRx = Math.round(150 + fill * 15);
+        data.hasLiquid = added > 0 || st.done;
         data.clipId = `enigma-alchemy-${this.document.id}`;
         data.ruined = st.ruined;
         data.done = st.done;

@@ -6,24 +6,30 @@ const DR = [-1, 0, 1, 0];
 const DC = [0, 1, 0, -1];
 const OPPOSITE = [2, 3, 0, 1];
 
-// Какие стороны открыты у детали при повороте 0°. Картинки труб нужно рисовать в этой же ориентации.
+// Открытые стороны детали при повороте 0°.
 const BASE_OPENINGS = {
-    start: [2],        // источник: выход вниз
-    fin: [0],          // приёмник: вход сверху
-    straight: [0, 2],  // прямая: вертикально
-    corner: [0, 1],    // угол: вверх и вправо
-    tee: [0, 1, 2],    // тройник: вверх, вправо, вниз
+    start: [2],        // вентиль: выход вниз
+    fin: [0],          // слив: вход сверху
+    cap: [0],          // заглушка: один вход
+    straight: [0, 2],
+    corner: [0, 1],
+    tee: [0, 1, 2],
     cross: [0, 1, 2, 3]
 };
 
-// Размер рабочего поля (без колонок старта и финиша) и доля «злых» деталей среди обманок.
+/**
+ * Уровни сложности. cols × rows — всё поле (вентиль в левом столбце, слив в правом);
+ * branches — сколько ответвлений с заглушками нужно провести вместе с основной трубой;
+ * decoys — из чего набираются лишние детали.
+ */
 const DIFFICULTY = {
-    easy: { rows: 3, cols: 3, teeChance: 0.15, crossChance: 0.0 },
-    medium: { rows: 4, cols: 4, teeChance: 0.25, crossChance: 0.05 },
-    hard: { rows: 5, cols: 6, teeChance: 0.3, crossChance: 0.08 }
+    easy: { cols: 4, rows: 3, branches: 0, decoys: ["straight", "corner", "corner", "straight"] },
+    medium: { cols: 5, rows: 4, branches: 1, decoys: ["straight", "corner", "corner", "tee", "cap"] },
+    hard: { cols: 6, rows: 5, branches: 3, decoys: ["straight", "corner", "corner", "tee", "tee", "cap"] }
 };
 
 const randInt = (n) => Math.floor(Math.random() * n);
+const pick = (arr) => arr[randInt(arr.length)];
 
 export class PipePuzzle extends BasePuzzleLock {
     static get APP_ID() { return "pipe-puzzle"; }
@@ -33,7 +39,7 @@ export class PipePuzzle extends BasePuzzleLock {
     }
 
     static get defaultOptions() {
-        return foundry.utils.mergeObject(super.defaultOptions, { width: 640 });
+        return foundry.utils.mergeObject(super.defaultOptions, { width: 600 });
     }
 
     static get formConfiguration() {
@@ -47,32 +53,7 @@ export class PipePuzzle extends BasePuzzleLock {
                         { value: "hard", label: "ENIGMA.PipePuzzle.Hard" }
                     ]
                 },
-                { name: "pipeSound", label: "ENIGMA.PipePuzzle.Sound", type: "audiopicker", value: "modules/enigma-box/sounds/metal_move01.wav" },
-                { name: "backImg", label: "ENIGMA.PipePuzzle.BackImg", type: "filepicker", value: "modules/enigma-box/img/pipeback.jpg", hint: "ENIGMA.PipePuzzle.ImgHint" },
-                { name: "startImg", label: "ENIGMA.PipePuzzle.StartImg", type: "filepicker", value: "modules/enigma-box/img/pipestart.jpg" },
-                { name: "finImg", label: "ENIGMA.PipePuzzle.FinImg", type: "filepicker", value: "modules/enigma-box/img/pipefin.jpg" },
-                { name: "pipe1Img", label: "ENIGMA.PipePuzzle.Pipe1Img", type: "filepicker", value: "modules/enigma-box/img/pipe1.jpg" },
-                {
-                    name: "pipe1Dir", label: "ENIGMA.PipePuzzle.DrawnAs", type: "select", value: "1",
-                    options: [{ value: "0", label: "ENIGMA.PipePuzzle.StraightV" }, { value: "1", label: "ENIGMA.PipePuzzle.StraightH" }]
-                },
-                { name: "pipe2Img", label: "ENIGMA.PipePuzzle.Pipe2Img", type: "filepicker", value: "modules/enigma-box/img/pipe2.jpg" },
-                {
-                    name: "pipe2Dir", label: "ENIGMA.PipePuzzle.DrawnAs", type: "select", value: "2",
-                    options: [
-                        { value: "0", label: "ENIGMA.PipePuzzle.CornerUR" }, { value: "1", label: "ENIGMA.PipePuzzle.CornerRD" },
-                        { value: "2", label: "ENIGMA.PipePuzzle.CornerDL" }, { value: "3", label: "ENIGMA.PipePuzzle.CornerLU" }
-                    ]
-                },
-                { name: "pipe3Img", label: "ENIGMA.PipePuzzle.Pipe3Img", type: "filepicker", value: "modules/enigma-box/img/pipe3.jpg" },
-                {
-                    name: "pipe3Dir", label: "ENIGMA.PipePuzzle.DrawnAs", type: "select", value: "0",
-                    options: [
-                        { value: "0", label: "ENIGMA.PipePuzzle.TeeNoLeft" }, { value: "1", label: "ENIGMA.PipePuzzle.TeeNoUp" },
-                        { value: "2", label: "ENIGMA.PipePuzzle.TeeNoRight" }, { value: "3", label: "ENIGMA.PipePuzzle.TeeNoDown" }
-                    ]
-                },
-                { name: "pipe4Img", label: "ENIGMA.PipePuzzle.Pipe4Img", type: "filepicker", value: "modules/enigma-box/img/pipe4.jpg" }
+                { name: "pipeSound", label: "ENIGMA.PipePuzzle.Sound", type: "audiopicker", value: "modules/enigma-box/sounds/metal_move01.wav" }
             ]
         };
     }
@@ -82,215 +63,214 @@ export class PipePuzzle extends BasePuzzleLock {
         return DIFFICULTY[key] ? key : "medium";
     }
 
-    // ---------- Генерация поля ----------
+    // ---------- Генерация ----------
+
+    static openingsOf(type, turns) {
+        const base = BASE_OPENINGS[type] || [];
+        const steps = ((turns % 4) + 4) % 4;
+        return base.map(dir => (dir + steps) % 4);
+    }
+
+    /** Подбираем деталь и поворот под нужный набор выходов. */
+    static pieceFor(dirs, endType = "cap") {
+        const want = [...dirs].sort().join(",");
+        const types = dirs.length === 1 ? [endType]
+            : dirs.length === 2 ? ["straight", "corner"]
+                : dirs.length === 3 ? ["tee"] : ["cross"];
+        for (const type of types) {
+            for (let t = 0; t < 4; t++) {
+                if (PipePuzzle.openingsOf(type, t).sort().join(",") === want) return { type, turns: t };
+            }
+        }
+        return { type: "cross", turns: 0 };
+    }
 
     /**
-     * Сначала строим лабиринт (случайное остовное дерево) по рабочему полю, берём в нём путь
-     * от входа слева до выхода справа и ставим на этот путь подходящие трубы.
-     * Так решение существует всегда. Остальные клетки — случайные обманки.
+     * 1. Строим случайный лабиринт по всему полю (остовное дерево).
+     * 2. Берём в нём путь от вентиля (левый столбец) до слива (правый столбец).
+     * 3. Добавляем ответвления: из клетки пути уходим по дереву на 1–3 клетки, в конце — заглушка.
+     * 4. Каждой клетке этой «сети» ставим деталь ровно под её соединения — это гарантированное решение без утечек.
+     * 5. Остальные клетки — обманки. Потом всё, кроме вентиля и слива, случайно поворачиваем.
      */
     static generate(diffKey) {
         const d = DIFFICULTY[diffKey];
-        const h = d.rows;
-        const w = d.cols;
-        const id = (r, c) => r * w + c;
+        const W = d.cols, H = d.rows;
+        const id = (r, c) => r * W + c;
+        const rc = (i) => [Math.floor(i / W), i % W];
+        const dirBetween = (a, b) => {
+            const [ar, ac] = rc(a), [br, bc] = rc(b);
+            return [0, 1, 2, 3].find(x => ar + DR[x] === br && ac + DC[x] === bc);
+        };
 
-        // 1. Лабиринт: рандомизированный обход в глубину.
-        const links = Array.from({ length: h * w }, () => new Set());
+        // 1. Лабиринт
+        const links = Array.from({ length: W * H }, () => new Set());
         const seen = new Set([0]);
-        const stack = [[0, 0]];
+        const stack = [0];
         while (stack.length) {
-            const [r, c] = stack[stack.length - 1];
-            const dirs = [0, 1, 2, 3].filter(dir => {
-                const nr = r + DR[dir], nc = c + DC[dir];
-                return nr >= 0 && nr < h && nc >= 0 && nc < w && !seen.has(id(nr, nc));
-            });
-            if (!dirs.length) { stack.pop(); continue; }
-            const dir = dirs[randInt(dirs.length)];
-            const nr = r + DR[dir], nc = c + DC[dir];
-            links[id(r, c)].add(dir);
-            links[id(nr, nc)].add(OPPOSITE[dir]);
-            seen.add(id(nr, nc));
-            stack.push([nr, nc]);
+            const cur = stack[stack.length - 1];
+            const [r, c] = rc(cur);
+            const options = [0, 1, 2, 3]
+                .map(dir => [r + DR[dir], c + DC[dir]])
+                .filter(([nr, nc]) => nr >= 0 && nr < H && nc >= 0 && nc < W && !seen.has(id(nr, nc)));
+            if (!options.length) { stack.pop(); continue; }
+            const [nr, nc] = pick(options);
+            const nxt = id(nr, nc);
+            links[cur].add(nxt);
+            links[nxt].add(cur);
+            seen.add(nxt);
+            stack.push(nxt);
         }
 
-        // 2. Вход и выход. Стараемся развести их по разным строкам, чтобы путь был длиннее.
-        const startRow = randInt(h);
-        let finRow = randInt(h);
-        if (h > 1 && finRow === startRow) finRow = (startRow + 1 + randInt(h - 1)) % h;
-
-        // 3. Путь по дереву от (startRow, 0) до (finRow, w-1).
-        const from = id(startRow, 0);
-        const to = id(finRow, w - 1);
-        const prev = new Map([[from, null]]);
-        const queue = [from];
+        // 2. Вентиль и слив, путь между ними
+        const start = id(randInt(H), 0);
+        let fin = id(randInt(H), W - 1);
+        const prev = new Map([[start, null]]);
+        const queue = [start];
         while (queue.length) {
             const cur = queue.shift();
-            if (cur === to) break;
-            const r = Math.floor(cur / w), c = cur % w;
-            for (const dir of links[cur]) {
-                const nxt = id(r + DR[dir], c + DC[dir]);
-                if (!prev.has(nxt)) { prev.set(nxt, cur); queue.push(nxt); }
-            }
+            if (cur === fin) break;
+            for (const n of links[cur]) if (!prev.has(n)) { prev.set(n, cur); queue.push(n); }
         }
         const path = [];
-        for (let cur = to; cur !== null; cur = prev.get(cur)) path.unshift(cur);
+        for (let cur = fin; cur !== null; cur = prev.get(cur)) path.unshift(cur);
 
-        // 4. Какие стороны нужны каждой клетке пути.
-        const need = new Map(path.map(p => [p, new Set()]));
-        need.get(from).add(3); // слева приходит вода от источника
-        need.get(to).add(1);   // справа уходит в приёмник
-        for (let i = 0; i < path.length - 1; i++) {
-            const a = path[i], b = path[i + 1];
-            const ar = Math.floor(a / w), ac = a % w, br = Math.floor(b / w), bc = b % w;
-            const dir = [0, 1, 2, 3].find(x => ar + DR[x] === br && ac + DC[x] === bc);
-            need.get(a).add(dir);
-            need.get(b).add(OPPOSITE[dir]);
+        // Сеть: клетка → набор соседей в сети
+        const net = new Map();
+        const connect = (a, b) => {
+            if (!net.has(a)) net.set(a, new Set());
+            if (!net.has(b)) net.set(b, new Set());
+            net.get(a).add(b);
+            net.get(b).add(a);
+        };
+        for (let i = 0; i < path.length - 1; i++) connect(path[i], path[i + 1]);
+
+        // 3. Ответвления (вентиль и слив остаются концами — к ним не цепляемся)
+        let made = 0;
+        for (let attempt = 0; made < d.branches && attempt < 40; attempt++) {
+            const inner = [...net.keys()].filter(c => c !== start && c !== fin);
+            if (!inner.length) break;
+            let cur = pick(inner);
+            const length = 1 + randInt(3);
+            let grown = 0;
+            for (let step = 0; step < length; step++) {
+                const free = [...links[cur]].filter(n => !net.has(n));
+                if (!free.length) break;
+                const nxt = pick(free);
+                connect(cur, nxt);
+                cur = nxt;
+                grown++;
+            }
+            if (grown) made++;
         }
 
-        // 5. Полная сетка: колонка источника + рабочее поле + колонка приёмника.
-        const cols = w + 2;
+        // 4–5. Детали
         const cells = [];
-        for (let r = 0; r < h; r++) {
-            for (let c = 0; c < cols; c++) {
-                if (c === 0) {
-                    cells.push(r === startRow ? { type: "start", turns: 3, fixed: true } : { type: "empty", turns: 0, fixed: true });
-                    continue;
-                }
-                if (c === cols - 1) {
-                    cells.push(r === finRow ? { type: "fin", turns: 3, fixed: true } : { type: "empty", turns: 0, fixed: true });
-                    continue;
-                }
-                const key = id(r, c - 1);
-                let type;
-                if (need.has(key)) {
-                    const dirs = [...need.get(key)];
-                    type = (dirs[0] + 2) % 4 === dirs[1] ? "straight" : "corner";
-                } else {
-                    const roll = Math.random();
-                    if (roll < d.crossChance) type = "cross";
-                    else if (roll < d.crossChance + d.teeChance) type = "tee";
-                    else type = Math.random() < 0.5 ? "straight" : "corner";
-                }
-                cells.push({ type, turns: randInt(4), fixed: false });
+        for (let i = 0; i < W * H; i++) {
+            if (net.has(i)) {
+                const dirs = [...net.get(i)].map(n => dirBetween(i, n));
+                const endType = i === start ? "start" : i === fin ? "fin" : "cap";
+                const piece = PipePuzzle.pieceFor(dirs, endType);
+                const fixed = i === start || i === fin;
+                cells.push({ type: piece.type, turns: fixed ? piece.turns : randInt(4), fixed });
+            } else {
+                cells.push({ type: pick(d.decoys), turns: randInt(4), fixed: false });
             }
         }
 
-        const grid = { rows: h, cols, cells };
-        // 6. Если случайно получилось уже собранное поле — поворачиваем одну деталь пути.
+        const grid = { rows: H, cols: W, cells };
+        // Если вдруг поле уже собрано — крутим первую трубу после вентиля.
         if (PipePuzzle.flow(grid).solved) {
-            const r = Math.floor(path[0] / w), c = path[0] % w + 1;
-            grid.cells[r * cols + c].turns += 1;
+            const first = path[1];
+            if (first !== undefined && !cells[first].fixed) cells[first].turns += 1;
         }
         return grid;
     }
 
-    static openings(cell) {
-        const base = BASE_OPENINGS[cell.type] || [];
-        const steps = ((cell.turns % 4) + 4) % 4;
-        return base.map(dir => (dir + steps) % 4);
-    }
-
-    /** Пускаем воду от источника. Возвращает, какие клетки мокрые и дошла ли вода до приёмника. */
+    /**
+     * Пускаем воду от вентиля. Утечка — любой выход мокрой трубы, который смотрит за край
+     * поля или в деталь, не открытую навстречу. Решено: вода дошла до слива и нигде не льётся.
+     */
     static flow(grid) {
         const { rows, cols, cells } = grid;
         const startIdx = cells.findIndex(c => c.type === "start");
         const wet = new Set();
-        if (startIdx < 0) return { wet, solved: false };
+        const leaks = new Map();   // клетка → направления утечек
+        if (startIdx < 0) return { wet, leaks, solved: false };
         wet.add(startIdx);
         const queue = [startIdx];
-        let solved = false;
+        let reachedFin = false;
         while (queue.length) {
             const idx = queue.shift();
             const cell = cells[idx];
-            if (cell.type === "fin") solved = true;
+            if (cell.type === "fin") reachedFin = true;
             const r = Math.floor(idx / cols), c = idx % cols;
-            for (const dir of PipePuzzle.openings(cell)) {
+            for (const dir of PipePuzzle.openingsOf(cell.type, cell.turns)) {
                 const nr = r + DR[dir], nc = c + DC[dir];
-                if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
                 const nIdx = nr * cols + nc;
-                if (wet.has(nIdx)) continue;
-                if (PipePuzzle.openings(cells[nIdx]).includes(OPPOSITE[dir])) {
-                    wet.add(nIdx);
-                    queue.push(nIdx);
+                const ok = nr >= 0 && nr < rows && nc >= 0 && nc < cols
+                    && PipePuzzle.openingsOf(cells[nIdx].type, cells[nIdx].turns).includes(OPPOSITE[dir]);
+                if (!ok) {
+                    if (!leaks.has(idx)) leaks.set(idx, []);
+                    leaks.get(idx).push(dir);
+                    continue;
                 }
+                if (!wet.has(nIdx)) { wet.add(nIdx); queue.push(nIdx); }
             }
         }
-        return { wet, solved };
+        return { wet, leaks, solved: reachedFin && leaks.size === 0 };
     }
 
-    // ---------- Отрисовка ----------
+    // ---------- Рисунок деталей ----------
 
-    /**
-     * На сколько четвертей картинка повёрнута относительно «эталонной» детали.
-     * Нужна, чтобы картинка поворачивалась вместе с логикой: что видно — то и соединено.
-     */
-    _imgOffset(type) {
-        const key = { straight: "pipe1Dir", corner: "pipe2Dir", tee: "pipe3Dir" }[type];
-        if (!key) return 0;
-        const defaults = { pipe1Dir: 1, pipe2Dir: 2, pipe3Dir: 0 };
-        const raw = this.config[key];
-        const n = parseInt(raw === undefined || raw === "" ? defaults[key] : raw, 10);
-        return Number.isFinite(n) ? ((n % 4) + 4) % 4 : 0;
-    }
-
-    _imgFor(type) {
-        const cfg = this.config;
-        const map = { start: cfg.startImg, fin: cfg.finImg, straight: cfg.pipe1Img, corner: cfg.pipe2Img, tee: cfg.pipe3Img, cross: cfg.pipe4Img };
-        return this.normalizeAssetPath(String(map[type] || "").trim());
-    }
-
-    /** Запасной рисунок трубы, если картинка не задана. Рисуется в ориентации 0°. */
+    /** Деталь рисуется в ориентации 0°, а поворачивается целиком через CSS. */
     static svgFor(type) {
-        const arms = (BASE_OPENINGS[type] || []).map(dir => {
-            const rects = [
-                '<rect x="36" y="0" width="28" height="50"/>',
-                '<rect x="50" y="36" width="50" height="28"/>',
-                '<rect x="36" y="50" width="28" height="50"/>',
-                '<rect x="0" y="36" width="50" height="28"/>'
-            ];
-            return rects[dir];
-        }).join("");
-        let core = '<circle cx="50" cy="50" r="14"/>';
-        if (type === "start") core = '<circle cx="50" cy="50" r="30"/><circle class="pipe-inner" cx="50" cy="50" r="14"/>';
-        if (type === "fin") core = '<rect x="18" y="18" width="64" height="64" rx="10"/><rect class="pipe-inner" x="32" y="32" width="36" height="36" rx="6"/>';
-        return `<svg viewBox="0 0 100 100" class="pipe-svg"><g class="pipe-body">${arms}${core}</g></svg>`;
+        const arm = [
+            '<rect class="pipe-wall" x="36" y="-1" width="28" height="51"/><rect class="pipe-flange" x="31" y="0" width="38" height="7" rx="2"/><rect class="pipe-water" x="44" y="0" width="12" height="50"/>',
+            '<rect class="pipe-wall" x="50" y="36" width="51" height="28"/><rect class="pipe-flange" x="93" y="31" width="7" height="38" rx="2"/><rect class="pipe-water" x="50" y="44" width="50" height="12"/>',
+            '<rect class="pipe-wall" x="36" y="50" width="28" height="51"/><rect class="pipe-flange" x="31" y="93" width="38" height="7" rx="2"/><rect class="pipe-water" x="44" y="50" width="12" height="50"/>',
+            '<rect class="pipe-wall" x="-1" y="36" width="51" height="28"/><rect class="pipe-flange" x="0" y="31" width="7" height="38" rx="2"/><rect class="pipe-water" x="0" y="44" width="50" height="12"/>'
+        ];
+        const arms = (BASE_OPENINGS[type] || []).map(dir => arm[dir]).join("");
+        let core = '<circle class="pipe-wall" cx="50" cy="50" r="17"/><circle class="pipe-water" cx="50" cy="50" r="7"/>';
+        if (type === "cap") {
+            core = '<circle class="pipe-wall" cx="50" cy="50" r="19"/><circle class="pipe-cap" cx="50" cy="50" r="13"/><circle class="pipe-bolt" cx="50" cy="50" r="4"/>';
+        }
+        if (type === "start") {
+            core = '<circle class="pipe-wall" cx="50" cy="50" r="26"/><circle class="pipe-valve" cx="50" cy="50" r="21"/>'
+                + '<path class="pipe-spoke" d="M50 31 V69 M31 50 H69 M37 37 L63 63 M63 37 L37 63"/><circle class="pipe-bolt" cx="50" cy="50" r="6"/>';
+        }
+        if (type === "fin") {
+            core = '<rect class="pipe-wall" x="22" y="22" width="56" height="56" rx="8"/><rect class="pipe-drain" x="28" y="28" width="44" height="44" rx="5"/>'
+                + '<path class="pipe-grate" d="M36 32 V68 M44 32 V68 M52 32 V68 M60 32 V68 M68 32 V68"/>';
+        }
+        return `<svg viewBox="0 0 100 100" class="pipe-svg">${arms}${core}</svg>`;
     }
 
     async getData() {
         const data = await super.getData();
         const diff = this._difficulty();
-        const state = await this.ensureState("pipes", diff, () => PipePuzzle.generate(diff));
+        // «v2» в подписи — чтобы поля старой версии (с колонками по краям) пересоздались.
+        const state = await this.ensureState("pipes", `v2|${diff}`, () => PipePuzzle.generate(diff));
         const grid = state.pipes;
-        const { wet } = PipePuzzle.flow(grid);
+        const { wet, leaks, solved } = PipePuzzle.flow(grid);
 
-        const cellSize = Math.min(84, Math.floor(560 / grid.cols));
-        const backImg = this.normalizeAssetPath(String(this.config.backImg || "").trim());
+        const cellSize = Math.min(84, Math.floor(540 / grid.cols));
+        const legend = ["up", "right", "down", "left"];
 
         data.description = this.config.description || "";
         data.cellSize = cellSize;
         data.cols = grid.cols;
-        data.rows = grid.rows;
-        data.backImg = backImg;
-        data.cells = grid.cells.map((cell, index) => {
-            const img = cell.type === "empty" ? "" : this._imgFor(cell.type);
-            // Источник и приёмник не крутятся визуально — это вентиль и решётка, а не трубы.
-            let deg = cell.turns * 90;
-            if (cell.fixed && img) deg = 0;
-            else if (img) deg = (cell.turns - this._imgOffset(cell.type)) * 90;
-            return {
-                index,
-                type: cell.type,
-                empty: cell.type === "empty",
-                rotatable: !cell.fixed,
-                deg,
-                wet: wet.has(index),
-                // Пустые клетки по краям тоже получают фон, чтобы поле было ровным прямоугольником.
-                bg: (cell.type === "start" || cell.type === "fin") ? "" : backImg,
-                img,
-                svg: !img && cell.type !== "empty" ? PipePuzzle.svgFor(cell.type) : ""
-            };
-        });
+        data.solved = solved;
+        data.cells = grid.cells.map((cell, index) => ({
+            index,
+            type: cell.type,
+            rotatable: !cell.fixed,
+            deg: cell.turns * 90,
+            wet: wet.has(index),
+            leaks: (leaks.get(index) || []).map(dir => legend[dir]),
+            svg: PipePuzzle.svgFor(cell.type)
+        }));
+        data.hint = enigmaLocalize("ENIGMA.PipePuzzle.Hint");
         return data;
     }
 
@@ -298,7 +278,7 @@ export class PipePuzzle extends BasePuzzleLock {
         super.activateListeners(html);
         const root = html[0] ?? html;
         root.querySelectorAll(".pipe-cell.rotatable").forEach(el => {
-            el.addEventListener("click", async (ev) => {
+            const turn = async (ev, delta) => {
                 ev.preventDefault();
                 if (this._unlocking) return;
                 const idx = Number(el.dataset.index);
@@ -306,20 +286,18 @@ export class PipePuzzle extends BasePuzzleLock {
                 const cell = state.pipes?.cells?.[idx];
                 if (!cell || cell.fixed) return;
 
-                cell.turns += 1;
+                cell.turns += delta;
                 this.playSound(this.config.pipeSound || "modules/enigma-box/sounds/metal_move01.wav", 0.6);
                 await this.savePuzzleState(state);
                 this.render(false);
 
                 if (PipePuzzle.flow(state.pipes).solved) {
-                    // Даём увидеть, как вода дошла до конца, и только потом открываем.
                     this._unlocking = true;
-                    setTimeout(async () => {
-                        this._unlocking = false;
-                        await this.onUnlock();
-                    }, 700);
+                    setTimeout(async () => { this._unlocking = false; await this.onUnlock(); }, 900);
                 }
-            });
+            };
+            el.addEventListener("click", (ev) => turn(ev, 1));        // по часовой
+            el.addEventListener("contextmenu", (ev) => turn(ev, -1)); // против часовой
         });
     }
 }

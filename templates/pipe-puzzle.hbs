@@ -2,17 +2,13 @@
     <h1>{{docName}}</h1>
     {{#if description}}<p class="enigma-desc">{{{description}}}</p>{{/if}}
 
-    <div class="pipe-grid" style="grid-template-columns: repeat({{cols}}, {{cellSize}}px); grid-auto-rows: {{cellSize}}px;">
+    <div class="pipe-grid {{#if solved}}solved{{/if}}" style="grid-template-columns: repeat({{cols}}, {{cellSize}}px); grid-auto-rows: {{cellSize}}px;">
         {{#each cells as |cell|}}
-            <div class="pipe-cell type-{{cell.type}} {{#if cell.rotatable}}rotatable{{/if}} {{#if cell.wet}}wet{{/if}}"
-                 data-index="{{cell.index}}"
-                 {{#if cell.bg}}style="background-image: url('{{{cell.bg}}}');"{{/if}}>
-                {{#unless cell.empty}}
-                    <div class="pipe-piece" style="transform: rotate({{cell.deg}}deg);">
-                        {{#if cell.img}}<img src="{{{cell.img}}}">{{else}}{{{cell.svg}}}{{/if}}
-                    </div>
-                {{/unless}}
+            <div class="pipe-cell type-{{cell.type}} {{#if cell.rotatable}}rotatable{{/if}} {{#if cell.wet}}wet{{/if}}" data-index="{{cell.index}}">
+                <div class="pipe-piece" style="transform: rotate({{cell.deg}}deg);">{{{cell.svg}}}</div>
+                {{#each cell.leaks as |dir|}}<span class="pipe-leak {{dir}}"></span>{{/each}}
             </div>
         {{/each}}
     </div>
+    <p class="pipe-hint">{{hint}}</p>
 </div>
