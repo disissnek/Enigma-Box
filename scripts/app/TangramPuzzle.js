@@ -175,6 +175,28 @@ export class TangramPuzzle extends BasePuzzleLock {
         if (best) { pl.x += best.dx; pl.y += best.dy; }
     }
 
+    /** Доля площади детали, которая лежит на других деталях (по сетке точек внутри детали). */
+    static overlapShare(st, pl) {
+        const mine = TangramPuzzle.vertices(pl.id, pl);
+        const others = st.pieces.filter(o => o.id !== pl.id).map(o => TangramPuzzle.vertices(o.id, o));
+        const xs = mine.map(p => p[0]), ys = mine.map(p => p[1]);
+        const step = 0.08;
+        let n = 0, hit = 0;
+        for (let x = Math.min(...xs) + step / 2; x < Math.max(...xs); x += step) {
+            for (let y = Math.min(...ys) + step / 2; y < Math.max(...ys); y += step) {
+                if (!TangramPuzzle.inside([x, y], mine)) continue;
+                n++;
+                if (others.some(poly => TangramPuzzle.inside([x, y], poly))) hit++;
+            }
+        }
+        return n ? hit / n : 0;
+    }
+
+    /** Детали нельзя класть друг на друга: если после хода деталь налезает на другую — ход отменяется. */
+    static blocked(st, pl) {
+        return TangramPuzzle.overlapShare(st, pl) > 0.015;
+    }
+
     /** Углы силуэта по внешнему контуру (внутренние стыки деталей не выдаём — это была бы подсказка). */
     _outlineCorners() {
         const polys = this._target().map(t => TangramPuzzle.vertices(t.id, t));
@@ -223,9 +245,18 @@ export class TangramPuzzle extends BasePuzzleLock {
                     const state = this.getPuzzleState();
                     const pl = state.tangram?.pieces.find(p => p.id === id);
                     if (!pl) return;
+                    const before = { x: pl.x, y: pl.y };
                     pl.x = Math.max(0.5, Math.min(AREA_W - 0.5, pl.x + (e.clientX - sx) / scale / UNIT));
                     pl.y = Math.max(0.5, Math.min(AREA_H - 0.5, pl.y + (e.clientY - sy) / scale / UNIT));
                     this._magnet(state.tangram, pl);
+                    if (TangramPuzzle.blocked(state.tangram, pl)) {
+                        // Налезает на другую деталь — возвращаем на прежнее место.
+                        Object.assign(pl, before);
+                        el.removeAttribute("transform");
+                        el.classList.add("bump");
+                        setTimeout(() => el.classList.remove("bump"), 400);
+                        return;
+                    }
                     this.playSound("modules/enigma-box/sounds/tileputdown.ogg", 0.35);
                     await this._commit(state);
                 };
@@ -240,10 +271,17 @@ export class TangramPuzzle extends BasePuzzleLock {
                 const state = this.getPuzzleState();
                 const pl = state.tangram?.pieces.find(p => p.id === id);
                 if (!pl) return;
+                const before = { x: pl.x, y: pl.y, rot: pl.rot, flip: pl.flip };
                 if (ev.shiftKey) pl.flip = !pl.flip;
                 else pl.rot = ((pl.rot || 0) + 45) % 360;
                 // Поворот — тихо, без звука. Повёрнутая деталь снова притягивается к соседям.
                 this._magnet(state.tangram, pl);
+                // Если в повёрнутом виде деталь налезает на соседнюю — поворот не делаем.
+                if (TangramPuzzle.blocked(state.tangram, pl)) {
+                    el.classList.add("bump");
+                    setTimeout(() => el.classList.remove("bump"), 400);
+                    return;
+                }
                 await this._commit(state);
             });
         });
