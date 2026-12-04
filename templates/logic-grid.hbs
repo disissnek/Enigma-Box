@@ -28,6 +28,7 @@
                                     <span class="logic-empty">?</span>
                                 {{/if}}
                                 <div class="logic-picker">
+                                    {{#if cell.filled}}<div class="logic-option clear" data-i="-1"><span>{{../../t.clearCell}}</span></div>{{/if}}
                                     {{#each ../options as |o|}}
                                         <div class="logic-option {{#if o.used}}used{{/if}}" data-i="{{o.i}}">
                                             {{#if o.img}}<img src="{{{o.img}}}">{{/if}}<span>{{o.name}}</span>

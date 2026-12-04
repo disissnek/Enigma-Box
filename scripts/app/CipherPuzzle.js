@@ -40,9 +40,9 @@ export class CipherPuzzle extends BasePuzzleLock {
 
     /** Поля настроек строятся по тексту: на каждую букву — символ или картинка. */
     static formInputs(config) {
-        const text = String(config?.targetText ?? "Кошка и мышка поют");
+        const text = String(config?.targetText ?? enigmaLocalize("ENIGMA.CipherPuzzle.DefaultText"));
         const inputs = [
-            { name: "targetText", label: "ENIGMA.CipherPuzzle.TargetText", type: "text", value: "Кошка и мышка поют", rerender: true, hint: "ENIGMA.CipherPuzzle.TextHint" },
+            { name: "targetText", label: "ENIGMA.CipherPuzzle.TargetText", type: "text", value: enigmaLocalize("ENIGMA.CipherPuzzle.DefaultText"), rerender: true, hint: "ENIGMA.CipherPuzzle.TextHint" },
             { name: "paperImg", label: "ENIGMA.CipherPuzzle.PaperImg", type: "filepicker", value: "" },
             { name: "glyphSize", label: "ENIGMA.CipherPuzzle.GlyphSize", type: "number", value: 40, min: 20, max: 120 }
         ];
@@ -95,7 +95,7 @@ export class CipherPuzzle extends BasePuzzleLock {
     }
 
     _text() {
-        return String(this.config.targetText || "Кошка и мышка поют").trim();
+        return String(this.config.targetText || enigmaLocalize("ENIGMA.CipherPuzzle.DefaultText")).trim();
     }
 
     static isSolved(text, answers) {

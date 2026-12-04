@@ -44,12 +44,12 @@ export class AlchemyPuzzle extends BasePuzzleLock {
                 {
                     name: "reagents", label: "ENIGMA.AlchemyPuzzle.Reagents", type: "textarea", rows: 6,
                     hint: "ENIGMA.AlchemyPuzzle.ReagentsHint",
-                    value: "Лунная роса | бутыль 3\nКровь саламандры | бутыль 8\nКорень мандрагоры | бутыль 2\nПепел феникса | бутыль 1\nСлеза дриады | бутыль 6\nЗвёздная пыль | бутыль 5"
+                    value: enigmaLocalize("ENIGMA.AlchemyPuzzle.DefaultReagents")
                 },
                 {
                     name: "recipe", label: "ENIGMA.AlchemyPuzzle.Recipe", type: "textarea", rows: 5,
                     hint: "ENIGMA.AlchemyPuzzle.RecipeHint",
-                    value: "Корень мандрагоры\nрастолочь\nЛунная роса\nКровь саламандры x2\nнагреть\nСлеза дриады"
+                    value: enigmaLocalize("ENIGMA.AlchemyPuzzle.DefaultRecipe")
                 },
                 { name: "orderMatters", label: "ENIGMA.AlchemyPuzzle.OrderMatters", type: "checkbox", value: true },
                 { name: "instantFail", label: "ENIGMA.AlchemyPuzzle.InstantFail", type: "checkbox", value: true },
@@ -116,8 +116,8 @@ export class AlchemyPuzzle extends BasePuzzleLock {
 
     _settings() {
         const cfg = this.config;
-        const reagents = AlchemyPuzzle.parseReagents(cfg.reagents);
-        const { steps, unknown } = AlchemyPuzzle.parseRecipe(cfg.recipe, reagents);
+        const reagents = AlchemyPuzzle.parseReagents(cfg.reagents ?? enigmaLocalize("ENIGMA.AlchemyPuzzle.DefaultReagents"));
+        const { steps, unknown } = AlchemyPuzzle.parseRecipe(cfg.recipe ?? enigmaLocalize("ENIGMA.AlchemyPuzzle.DefaultRecipe"), reagents);
         return {
             reagents,
             recipe: steps,

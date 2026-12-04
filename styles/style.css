@@ -573,11 +573,12 @@
 .logic-cell img { display: block; height: 30px; margin: 0 auto 2px; border: none; }
 .logic-cell span { font-size: 13px; font-weight: bold; color: #2b1d12; }
 .logic-empty { opacity: 0.35; font-size: 18px !important; }
-.logic-picker { display: none; position: absolute; left: 50%; top: 100%; z-index: 20; min-width: 130px; transform: translateX(-50%); margin-top: 4px; padding: 4px; background: #f6ecd4; border: 1px solid #6b4a2b; border-radius: 6px; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45); }
+.logic-picker { display: none; position: fixed; z-index: 1000; min-width: 130px; max-height: 60vh; overflow-y: auto; transform: translateX(-50%); padding: 4px; background: #f6ecd4; border: 1px solid #6b4a2b; border-radius: 6px; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45); }
 .logic-picker.open { display: block; }
 .logic-option { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 4px; text-align: left; white-space: nowrap; }
 .logic-option:hover { background: #e2cfa4; }
 .logic-option.used { opacity: 0.5; }
+.logic-option.clear { font-style: italic; color: #6b1a1a; border-bottom: 1px solid rgba(107, 74, 43, 0.3); border-radius: 4px 4px 0 0; }
 .logic-option img { height: 24px; margin: 0; border: none; }
 .logic-option span { font-weight: normal; }
 .logic-controls { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 10px; }

@@ -47,7 +47,7 @@ export class MusicBoxPuzzle extends BasePuzzleLock {
                 { name: "tempo", label: "ENIGMA.MusicBoxPuzzle.Tempo", type: "number", value: 160, min: 60, max: 300 },
                 { name: "allowListen", label: "ENIGMA.MusicBoxPuzzle.AllowListen", type: "checkbox", value: true },
                 {
-                    name: "noteNames", label: "ENIGMA.MusicBoxPuzzle.NoteNames", type: "select", value: "ru",
+                    name: "noteNames", label: "ENIGMA.MusicBoxPuzzle.NoteNames", type: "select", value: MusicBoxPuzzle.defaultNames(),
                     options: [
                         { value: "ru", label: "ENIGMA.MusicBoxPuzzle.NamesRu" },
                         { value: "latin", label: "ENIGMA.MusicBoxPuzzle.NamesLatin" },
@@ -56,6 +56,11 @@ export class MusicBoxPuzzle extends BasePuzzleLock {
                 }
             ]
         };
+    }
+
+    /** До-ре-ми для русской версии модуля, C-D-E — для английской. */
+    static defaultNames() {
+        return enigmaLocalize("ENIGMA.Lang") === "ru" ? "ru" : "latin";
     }
 
     _settings() {
@@ -82,7 +87,7 @@ export class MusicBoxPuzzle extends BasePuzzleLock {
             steps: target.length,
             tempo: BasePuzzleLock.clampInt(cfg.tempo, 60, 300, 160),
             allowListen: cfg.allowListen === undefined ? true : BasePuzzleLock.toBool(cfg.allowListen),
-            names: ["ru", "latin", "none"].includes(cfg.noteNames) ? cfg.noteNames : "ru"
+            names: ["ru", "latin", "none"].includes(cfg.noteNames) ? cfg.noteNames : MusicBoxPuzzle.defaultNames()
         };
     }
 

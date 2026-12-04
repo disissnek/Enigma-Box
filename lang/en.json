@@ -196,7 +196,8 @@
             "PaperImg": "Paper background",
             "TextHint": "After changing the text, a field for each letter appears below.",
             "GlyphSize": "Symbol size, px",
-            "LetterField": "Letter “{letter}” — symbol or image"
+            "LetterField": "Letter “{letter}” — symbol or image",
+            "DefaultText": "The cat and the mouse sing"
         },
         "ScalePuzzle": {
             "Mode": "Mode",
@@ -248,7 +249,9 @@
             "Pour": "Pour out",
             "RuinedText": "The potion is ruined. Pour it out and start again.",
             "EmptyLog": "The cauldron is empty.",
-            "CauldronImg": "Cauldron"
+            "CauldronImg": "Cauldron",
+            "DefaultReagents": "Moon dew | bottle 3\nSalamander blood | bottle 8\nMandrake root | bottle 2\nPhoenix ash | bottle 1\nDryad's tear | bottle 6\nStardust | bottle 5",
+            "DefaultRecipe": "Mandrake root\ngrind\nMoon dew\nSalamander blood x2\nheat\nDryad's tear"
         },
         "StarMapPuzzle": {
             "Constellation": "Constellation",
@@ -285,7 +288,11 @@
             "Check": "Check",
             "Clear": "Clear",
             "Correct": "Correct: {n} of {total}",
-            "Hint": "Click a cell to choose, right-click to clear. Click a clue to strike it out."
+            "Hint": "Click a cell to choose, right-click to clear. Click a clue to strike it out.",
+            "DefaultSlots": "Left | Centre | Right",
+            "DefaultCategories": "Guest: Ambassador | Widow | Captain\nGlass: Wine | Ale | Water\nCloak: Blue | Red | Green",
+            "DefaultClues": "The widow sat exactly in the middle.\nThe ambassador drank neither ale nor water.\nWhoever wore green sat on the right.\nThe captain drank water.\nThe person in red sat next to the ambassador.\nThe captain did not sit on the left.",
+            "ClearCell": "— clear —"
         },
         "MusicBoxPuzzle": {
             "Melody": "Melody",
@@ -302,6 +309,7 @@
             "Listen": "Hum the melody",
             "Clear": "Remove pins",
             "Hint": "Click to place or remove a pin. \"Wind up\" plays what you have."
-        }
+        },
+        "Lang": "en"
     }
 }

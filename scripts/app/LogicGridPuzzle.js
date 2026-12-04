@@ -1,9 +1,10 @@
 import { BasePuzzleLock } from "./BasePuzzleLock.js";
 import { enigmaLocalize } from "../main.js";
 
-const DEFAULT_SLOTS = "Слева | В центре | Справа";
-const DEFAULT_CATEGORIES = "Гость: Посол | Вдова | Капитан\nБокал: Вино | Эль | Вода\nПлащ: Синий | Красный | Зелёный";
-const DEFAULT_CLUES = "Вдова сидела точно посередине.\nПосол не пил ни эль, ни воду.\nТот, кто был в зелёном, сидел справа.\nКапитан пил воду.\nЧеловек в красном сидел рядом с послом.\nКапитан не сидел слева.";
+// Пример по умолчанию берётся из языкового файла — у русской и английской версии свой.
+const DEFAULT_SLOTS = () => enigmaLocalize("ENIGMA.LogicGridPuzzle.DefaultSlots");
+const DEFAULT_CATEGORIES = () => enigmaLocalize("ENIGMA.LogicGridPuzzle.DefaultCategories");
+const DEFAULT_CLUES = () => enigmaLocalize("ENIGMA.LogicGridPuzzle.DefaultClues");
 
 const IMG_RE = /\.(png|jpe?g|webp|svg|gif)$/i;
 
@@ -21,9 +22,9 @@ export class LogicGridPuzzle extends BasePuzzleLock {
     static get formConfiguration() {
         return {
             inputs: [
-                { name: "slots", label: "ENIGMA.LogicGridPuzzle.Slots", type: "text", value: DEFAULT_SLOTS, hint: "ENIGMA.LogicGridPuzzle.SlotsHint" },
-                { name: "categories", label: "ENIGMA.LogicGridPuzzle.Categories", type: "textarea", rows: 4, value: DEFAULT_CATEGORIES, hint: "ENIGMA.LogicGridPuzzle.CategoriesHint" },
-                { name: "clues", label: "ENIGMA.LogicGridPuzzle.Clues", type: "textarea", rows: 6, value: DEFAULT_CLUES, hint: "ENIGMA.LogicGridPuzzle.CluesHint" },
+                { name: "slots", label: "ENIGMA.LogicGridPuzzle.Slots", type: "text", value: DEFAULT_SLOTS(), hint: "ENIGMA.LogicGridPuzzle.SlotsHint" },
+                { name: "categories", label: "ENIGMA.LogicGridPuzzle.Categories", type: "textarea", rows: 4, value: DEFAULT_CATEGORIES(), hint: "ENIGMA.LogicGridPuzzle.CategoriesHint" },
+                { name: "clues", label: "ENIGMA.LogicGridPuzzle.Clues", type: "textarea", rows: 6, value: DEFAULT_CLUES(), hint: "ENIGMA.LogicGridPuzzle.CluesHint" },
                 { name: "showCount", label: "ENIGMA.LogicGridPuzzle.ShowCount", type: "checkbox", value: false },
                 { name: "paperImg", label: "ENIGMA.LogicGridPuzzle.PaperImg", type: "filepicker", value: "" }
             ]
@@ -42,15 +43,15 @@ export class LogicGridPuzzle extends BasePuzzleLock {
 
     _settings() {
         const cfg = this.config;
-        const slots = String(cfg.slots ?? DEFAULT_SLOTS).split("|").map(s => s.trim()).filter(Boolean);
-        const categories = String(cfg.categories ?? DEFAULT_CATEGORIES).split("\n").map(line => {
+        const slots = String(cfg.slots ?? DEFAULT_SLOTS()).split("|").map(s => s.trim()).filter(Boolean);
+        const categories = String(cfg.categories ?? DEFAULT_CATEGORIES()).split("\n").map(line => {
             const i = line.indexOf(":");
             if (i === -1) return null;
             const title = line.slice(0, i).trim();
             const items = line.slice(i + 1).split("|").map(s => s.trim()).filter(Boolean).map(s => this._item(s));
             return items.length ? { title, items } : null;
         }).filter(Boolean);
-        const clues = String(cfg.clues ?? DEFAULT_CLUES).split("\n").map(s => s.trim()).filter(Boolean);
+        const clues = String(cfg.clues ?? DEFAULT_CLUES()).split("\n").map(s => s.trim()).filter(Boolean);
         return { slots, categories, clues, showCount: BasePuzzleLock.toBool(cfg.showCount) };
     }
 
@@ -117,9 +118,19 @@ export class LogicGridPuzzle extends BasePuzzleLock {
             clues: enigmaLocalize("ENIGMA.LogicGridPuzzle.CluesTitle"),
             check: enigmaLocalize("ENIGMA.LogicGridPuzzle.Check"),
             clear: enigmaLocalize("ENIGMA.LogicGridPuzzle.Clear"),
-            hint: enigmaLocalize("ENIGMA.LogicGridPuzzle.Hint")
+            hint: enigmaLocalize("ENIGMA.LogicGridPuzzle.Hint"),
+            clearCell: enigmaLocalize("ENIGMA.LogicGridPuzzle.ClearCell")
         };
         return data;
+    }
+
+    async close(options) {
+        if (this._outsideHandler) {
+            document.removeEventListener("mousedown", this._outsideHandler, true);
+            document.removeEventListener("keydown", this._outsideHandler, true);
+            this._outsideHandler = null;
+        }
+        return super.close(options);
     }
 
     async _update(mutator) {
@@ -141,6 +152,20 @@ export class LogicGridPuzzle extends BasePuzzleLock {
         const root = html[0] ?? html;
         const closePickers = () => root.querySelectorAll(".logic-picker.open").forEach(p => p.classList.remove("open"));
 
+        // Список открывается поверх всего окна (position: fixed): у нижних строк — вверх, если снизу мало места.
+        const openPicker = (cell, picker) => {
+            picker.classList.add("open");
+            picker.style.visibility = "hidden";
+            const rect = cell.getBoundingClientRect();
+            const h = picker.offsetHeight, w = picker.offsetWidth;
+            const below = window.innerHeight - rect.bottom;
+            const top = below < h + 12 && rect.top > h + 12 ? rect.top - h - 4 : rect.bottom + 4;
+            const left = Math.min(window.innerWidth - w / 2 - 6, Math.max(w / 2 + 6, rect.left + rect.width / 2));
+            picker.style.top = `${Math.round(top)}px`;
+            picker.style.left = `${Math.round(left)}px`;
+            picker.style.visibility = "";
+        };
+
         // Клик по клетке открывает список вариантов этой строки.
         root.querySelectorAll(".logic-cell").forEach(cell => {
             cell.addEventListener("click", (ev) => {
@@ -149,11 +174,12 @@ export class LogicGridPuzzle extends BasePuzzleLock {
                 const picker = cell.querySelector(".logic-picker");
                 const wasOpen = picker.classList.contains("open");
                 closePickers();
-                if (!wasOpen) picker.classList.add("open");
+                if (!wasOpen) openPicker(cell, picker);
             });
             // Правый клик очищает клетку.
             cell.addEventListener("contextmenu", (ev) => {
                 ev.preventDefault();
+                closePickers();
                 const r = Number(cell.dataset.r), c = Number(cell.dataset.c);
                 this._update(g => {
                     if (g.board[r][c] === null) return false;
@@ -164,12 +190,36 @@ export class LogicGridPuzzle extends BasePuzzleLock {
             });
         });
 
+        // Закрыть список: клик в любом другом месте, Esc, прокрутка окна.
+        if (this._outsideHandler) {
+            document.removeEventListener("mousedown", this._outsideHandler, true);
+            document.removeEventListener("keydown", this._outsideHandler, true);
+        }
+        this._outsideHandler = (ev) => {
+            if (ev.type === "keydown" && ev.key !== "Escape") return;
+            if (ev.type === "mousedown" && ev.target.closest?.(".logic-cell")) return;
+            closePickers();
+        };
+        document.addEventListener("mousedown", this._outsideHandler, true);
+        document.addEventListener("keydown", this._outsideHandler, true);
+        root.closest(".window-content")?.addEventListener("scroll", closePickers, { passive: true });
+
         root.querySelectorAll(".logic-option").forEach(opt => {
             opt.addEventListener("click", (ev) => {
                 ev.preventDefault();
                 ev.stopPropagation();
                 const cell = opt.closest(".logic-cell");
                 const r = Number(cell.dataset.r), c = Number(cell.dataset.c), i = Number(opt.dataset.i);
+                closePickers();
+                if (i < 0) {
+                    this._update(g => {
+                        if (g.board[r][c] === null) return false;
+                        g.board[r][c] = null;
+                        g.checked = null;
+                        this.playSound("modules/enigma-box/sounds/papernoise_quite02.ogg", 0.4);
+                    });
+                    return;
+                }
                 this._update(g => {
                     // Элемент может стоять только в одном месте строки: если он уже где-то есть — меняем местами.
                     const prevCol = g.board[r].indexOf(i);
@@ -207,7 +257,5 @@ export class LogicGridPuzzle extends BasePuzzleLock {
             });
         });
 
-        // Клик мимо — закрыть открытый список.
-        root.addEventListener("click", (ev) => { if (!ev.target.closest(".logic-cell")) closePickers(); });
     }
 }
