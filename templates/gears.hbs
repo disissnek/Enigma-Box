@@ -22,7 +22,7 @@
             {{#each gears as |g|}}
                 <g class="gear movable {{#if g.placed}}placed{{/if}} size-{{g.size}}" data-id="{{g.id}}" data-cx="{{g.cx}}" data-cy="{{g.cy}}" transform="translate({{g.cx}} {{g.cy}})">
                     <g class="gear-spin {{g.spin}}" style="animation-duration: {{g.dur}}s;">
-                        <path d="{{g.path}}"/>
+                        <path d="{{g.path}}" {{#if g.color}}style="fill: {{g.color}};"{{/if}}/>
                         <circle class="gear-hub" r="{{g.hub}}"/>
                     </g>
                 </g>

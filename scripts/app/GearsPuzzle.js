@@ -13,6 +13,19 @@ const DIFFICULTY = {
     hard: { chain: 4, decoyPegs: 4, decoyGears: 3 }
 };
 
+// Цвета для режима «фаз»: русские и английские названия или #hex.
+const COLOR_NAMES = {
+    "зелёный": "#4caf50", "зеленый": "#4caf50", "green": "#4caf50",
+    "синий": "#3b7dd8", "blue": "#3b7dd8", "голубой": "#5ec8f0", "cyan": "#5ec8f0",
+    "красный": "#c0392b", "red": "#c0392b",
+    "жёлтый": "#e0b020", "желтый": "#e0b020", "yellow": "#e0b020",
+    "фиолетовый": "#8e44ad", "purple": "#8e44ad",
+    "оранжевый": "#e67e22", "orange": "#e67e22",
+    "белый": "#e8e8e8", "white": "#e8e8e8",
+    "чёрный": "#2b2b2b", "черный": "#2b2b2b", "black": "#2b2b2b",
+    "медный": "#b87333", "copper": "#b87333", "серебряный": "#c0c4c8", "silver": "#c0c4c8", "золотой": "#d4a94a", "gold": "#d4a94a"
+};
+
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
@@ -38,10 +51,23 @@ export class GearsPuzzle extends BasePuzzleLock {
                         { value: "hard", label: "ENIGMA.GearsPuzzle.Hard" }
                     ]
                 },
+                { name: "colorMode", label: "ENIGMA.GearsPuzzle.ColorMode", type: "checkbox", value: false, hint: "ENIGMA.GearsPuzzle.ColorModeHint" },
+                { name: "colorOrder", label: "ENIGMA.GearsPuzzle.ColorOrder", type: "text", value: enigmaLocalize("ENIGMA.GearsPuzzle.DefaultOrder"), hint: "ENIGMA.GearsPuzzle.ColorOrderHint", showIf: { flag: "colorMode" } },
                 { name: "gearSound", label: "ENIGMA.GearsPuzzle.Sound", type: "audiopicker", value: "modules/enigma-box/sounds/metal_move01.wav", look: true },
                 { name: "bgImg", label: "ENIGMA.GearsPuzzle.BgImg", type: "filepicker", value: "", look: true }
             ]
         };
+    }
+
+    /** Порядок фаз: «Зелёный, Синий, #ff00ff» → [{ name, hex }]. Пусто, если режим цветов выключен. */
+    _order() {
+        if (!BasePuzzleLock.toBool(this.config.colorMode)) return [];
+        const raw = String(this.config.colorOrder ?? enigmaLocalize("ENIGMA.GearsPuzzle.DefaultOrder"));
+        return raw.split(/[,;]/).map(t => t.trim()).filter(Boolean).slice(0, 6).map(name => {
+            const key = name.toLowerCase();
+            const hex = /^#[0-9a-f]{6}$/i.test(name) ? name : (COLOR_NAMES[key] || "#9aa0a6");
+            return { name, hex };
+        });
     }
 
     // ---------- Генерация ----------
@@ -51,8 +77,10 @@ export class GearsPuzzle extends BasePuzzleLock {
      * стоит ровно на сумме радиусов от предыдущей. Потом добавляем лишние оси и лишние шестерни.
      * Проверяем, что никакие шестерни цепочки не налезают друг на друга.
      */
-    static generate(diffKey) {
-        const d = DIFFICULTY[diffKey];
+    static generate(diffKey, order = []) {
+        const d = { ...DIFFICULTY[diffKey] };
+        // В режиме фаз длина цепочки = числу фаз.
+        if (order.length >= 2) d.chain = Math.min(6, order.length);
         for (let attempt = 0; attempt < 400; attempt++) {
             const driver = { x: 2.6, y: rand(3, BOARD_H - 3), r: RADII.M, fixed: "driver" };
             const chain = [driver];
@@ -90,12 +118,21 @@ export class GearsPuzzle extends BasePuzzleLock {
                 k++;
             }
             // Шестерни: нужные для цепочки + лишние, перемешанные.
-            const gears = chain.filter(n => !n.fixed).map(n => n.size);
-            for (let k = 0; k < d.decoyGears; k++) gears.push(pick(["S", "M", "L"]));
+            // В режиме фаз у каждой нужной шестерни есть «двойник» того же размера, но другого цвета.
+            const useColors = order.length >= 2;
+            const gears = chain.filter(n => !n.fixed).map((n, i) => ({ size: n.size, color: useColors ? i : null }));
+            if (useColors) {
+                gears.slice().forEach(g => {
+                    const others = order.map((_, i) => i).filter(i => i !== g.color);
+                    gears.push({ size: g.size, color: pick(others) });
+                });
+            }
+            for (let k = 0; k < d.decoyGears; k++) gears.push({ size: pick(["S", "M", "L"]), color: useColors ? Math.floor(Math.random() * order.length) : null });
             gears.sort(() => Math.random() - 0.5);
             return {
                 pegs: pegs.map(p => ({ ...p, x: +p.x.toFixed(3), y: +p.y.toFixed(3) })),
-                gears: gears.map((size, i) => ({ id: `g${i}`, size, peg: null })),
+                gears: gears.map((g, i) => ({ id: `g${i}`, size: g.size, color: g.color, peg: null })),
+                phases: useColors ? chain.length - 2 : 0,
                 driverR: RADII.M,
                 targetR: RADII.M
             };
@@ -129,18 +166,30 @@ export class GearsPuzzle extends BasePuzzleLock {
         }));
         // Обход от ведущей: направление чередуется; если две соседние должны крутиться в одну сторону — заклинило.
         const dir = new Map([["driver", 1]]);
+        const depth = new Map([["driver", 0]]);
         const queue = ["driver"];
         let jam = false;
         while (queue.length) {
             const k = queue.shift();
             for (const n of links.get(k) || []) {
-                if (!dir.has(n)) { dir.set(n, -dir.get(k)); queue.push(n); }
+                if (!dir.has(n)) { dir.set(n, -dir.get(k)); depth.set(n, depth.get(k) + 1); queue.push(n); }
                 else if (dir.get(n) === dir.get(k)) jam = true;
             }
         }
         if (jammedPairs.some(([a, b]) => dir.has(a) || dir.has(b))) jam = true;
+
+        // Режим фаз: шестерня на шаге N от ведущей должна быть цвета N-й фазы, иначе механизм встаёт.
+        let phaseJam = false;
+        if (g.phases) {
+            for (const gear of g.gears) {
+                if (!dir.has(gear.id)) continue;
+                if (gear.color !== depth.get(gear.id) - 1) phaseJam = true;
+            }
+            if (dir.has("target") && depth.get("target") !== g.phases + 1) phaseJam = true;
+        }
+        const stopped = jam || phaseJam;
         const rByKey = Object.fromEntries(nodes.map(n => [n.key, n.r]));
-        return { spinning: jam ? new Map() : dir, jam, solved: !jam && dir.has("target"), rByKey };
+        return { spinning: stopped ? new Map() : dir, jam: stopped, phaseJam: phaseJam && !jam, solved: !stopped && dir.has("target"), rByKey };
     }
 
     // ---------- Рисунок шестерни ----------
@@ -160,7 +209,8 @@ export class GearsPuzzle extends BasePuzzleLock {
     async getData() {
         const data = await super.getData();
         const diff = DIFFICULTY[this.config.difficulty] ? this.config.difficulty : "medium";
-        const state = await this.ensureState("gears", diff, () => GearsPuzzle.generate(diff));
+        const order = this._order();
+        const state = await this.ensureState("gears", `${diff}|${order.map(o => o.hex).join(",")}`, () => GearsPuzzle.generate(diff, order));
         const g = state.gears;
         const sim = GearsPuzzle.simulate(g);
 
@@ -181,6 +231,7 @@ export class GearsPuzzle extends BasePuzzleLock {
             return {
                 id: gear.id, placed: !!gear.peg, cx: x * UNIT, cy: y * UNIT, path: GearsPuzzle.gearPath(r),
                 hub: 0.35 * UNIT, size: gear.size,
+                color: gear.color !== null && gear.color !== undefined && order[gear.color] ? order[gear.color].hex : "",
                 spin: spin ? (spin > 0 ? "cw" : "ccw") : "", dur: (r * 1.6).toFixed(2)
             };
         });
@@ -205,7 +256,7 @@ export class GearsPuzzle extends BasePuzzleLock {
         data.solved = sim.solved;
         data.t = {
             hint: enigmaLocalize("ENIGMA.GearsPuzzle.Hint"),
-            jam: enigmaLocalize("ENIGMA.GearsPuzzle.Jam"),
+            jam: enigmaLocalize(sim.phaseJam ? "ENIGMA.GearsPuzzle.PhaseJam" : "ENIGMA.GearsPuzzle.Jam"),
             reset: enigmaLocalize("ENIGMA.GearsPuzzle.Reset")
         };
         return data;

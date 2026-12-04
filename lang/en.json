@@ -378,7 +378,7 @@
             "FigureHint": "The GM builds a custom figure right in the puzzle window: \"Record figure\", then \"Save figure\".",
             "FigureName": "Silhouette caption",
             "ShowOutline": "Show piece outlines inside the silhouette (easier)",
-            "Hint": "Drag pieces onto the silhouette. Right-click to rotate, Shift + right-click to flip. A piece in the right place snaps.",
+            "Hint": "Drag pieces onto the silhouette. Right-click to rotate, Shift + right-click to flip. Corners snap to each other. Any way of building the figure counts.",
             "Record": "Record figure",
             "SaveFigure": "Save figure",
             "RecordHint": "Build a figure from all 7 pieces (corners snap to each other) and press \"Save figure\".",
@@ -394,7 +394,13 @@
             "BgImg": "Background",
             "Hint": "Place gears on the axles so the driver (with the crank) turns the target (with the arrow). Right-click removes a gear.",
             "Jam": "The mechanism is jammed: some gears overlap or mesh the wrong way.",
-            "Reset": "Remove all"
+            "Reset": "Remove all",
+            "ColorMode": "Phase mode (coloured gears)",
+            "ColorModeHint": "Gears are coloured and must be placed in phase order from the driver. A gear of the wrong colour stops the mechanism even if its size fits. Hide the phase order in the game — in a book, for example.",
+            "ColorOrder": "Phase order (colours)",
+            "ColorOrderHint": "Comma-separated, from driver to target: green, blue, red… (2–6 colours). #hex works too.",
+            "DefaultOrder": "Green, Blue, Red",
+            "PhaseJam": "The mechanism stopped: one of the gears is in the wrong phase."
         }
     }
 }

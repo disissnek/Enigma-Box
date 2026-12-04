@@ -4,7 +4,9 @@ import { enigmaLocalize } from "../main.js";
 const MODULE_ID = "enigma-box";
 const UNIT = 32;                 // пикселей в единице
 const AREA_W = 22, AREA_H = 11;  // игровой стол в единицах: слева силуэт, справа запас деталей
-const SNAP = 0.45;               // насколько близко (в единицах) деталь должна лечь к месту
+const MAGNET = 0.35;             // вершина притягивается к ближайшей вершине (соседней детали или силуэта)
+const COVER = 0.96;              // какая доля силуэта должна быть закрыта
+const SPILL = 0.04;              // допустимая доля деталей за пределами силуэта
 
 // Семь деталей классического танграма в собранном квадрате 4×4.
 const PIECES = [
@@ -68,9 +70,37 @@ export class TangramPuzzle extends BasePuzzleLock {
         });
     }
 
-    /** Деталь совпадает с местом, если каждая её вершина лежит рядом с какой-то вершиной места (так учитываются симметрии). */
-    static matches(vA, vB, tol = SNAP) {
-        return vA.length === vB.length && vA.every(([x, y]) => vB.some(([u, v]) => Math.hypot(x - u, y - v) < tol));
+    static inside([x, y], poly) {
+        let inside = false;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+            const [xi, yi] = poly[i], [xj, yj] = poly[j];
+            if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+        }
+        return inside;
+    }
+
+    /**
+     * Решено, если детали закрывают силуэт почти целиком, почти не вылезают за него и не лежат друг на друге.
+     * Проверяем по сетке точек — так засчитывается ЛЮБОЙ способ сложить фигуру, а не одна «правильная» раскладка.
+     */
+    static covered(target, pieces) {
+        const sil = target.map(t => TangramPuzzle.vertices(t.id, t));
+        const pcs = pieces.map(p => TangramPuzzle.vertices(p.id, p));
+        const all = sil.flat().concat(pcs.flat());
+        const minX = Math.min(...all.map(p => p[0])), maxX = Math.max(...all.map(p => p[0]));
+        const minY = Math.min(...all.map(p => p[1])), maxY = Math.max(...all.map(p => p[1]));
+        const step = 0.1;
+        let silN = 0, silCovered = 0, pieceN = 0, outside = 0, overlap = 0;
+        for (let x = minX + step / 2; x < maxX; x += step) {
+            for (let y = minY + step / 2; y < maxY; y += step) {
+                const inSil = sil.some(poly => TangramPuzzle.inside([x, y], poly));
+                const hits = pcs.reduce((n, poly) => n + (TangramPuzzle.inside([x, y], poly) ? 1 : 0), 0);
+                if (inSil) { silN++; if (hits) silCovered++; }
+                if (hits) { pieceN++; if (!inSil) outside++; if (hits > 1) overlap++; }
+            }
+        }
+        if (!silN || !pieceN) return false;
+        return silCovered / silN >= COVER && outside / pieceN <= SPILL && overlap / pieceN <= SPILL;
     }
 
     /** Фигура-цель: готовая или записанная ГМом. Сдвигаем её в центр левой части стола. */
@@ -90,7 +120,7 @@ export class TangramPuzzle extends BasePuzzleLock {
         const slots = [];
         for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) slots.push([12.2 + c * 2.6, 2.8 + r * 5]);
         slots.sort(() => Math.random() - 0.5);
-        return PIECES.map((p, i) => ({ id: p.id, x: slots[i][0], y: slots[i][1], rot: 45 * Math.floor(Math.random() * 8), flip: false, locked: false }));
+        return PIECES.map((p, i) => ({ id: p.id, x: slots[i][0], y: slots[i][1], rot: 45 * Math.floor(Math.random() * 8), flip: false }));
     }
 
     async getData() {
@@ -107,9 +137,10 @@ export class TangramPuzzle extends BasePuzzleLock {
         data.divider = 10.5 * UNIT;
         data.silhouette = target.map(t => ({ points: pts(TangramPuzzle.vertices(t.id, t)) }));
         data.showOutline = BasePuzzleLock.toBool(this.config.showOutline);
+        data.solved = !this._recording && TangramPuzzle.covered(target, st.pieces);
         data.pieces = st.pieces.map(pl => {
             const base = PIECES.find(p => p.id === pl.id);
-            return { id: pl.id, color: base.color, locked: !!pl.locked, points: pts(TangramPuzzle.vertices(pl.id, pl)) };
+            return { id: pl.id, color: base.color, points: pts(TangramPuzzle.vertices(pl.id, pl)) };
         });
         data.figureName = String(this.config.figureName || "").trim();
         data.isGM = game.user.isGM;
@@ -124,46 +155,45 @@ export class TangramPuzzle extends BasePuzzleLock {
         return data;
     }
 
-    /** Если деталь легла рядом с подходящим свободным местом — прилипает к нему. */
-    _trySnap(st, pl) {
-        if (this._recording) return false;
-        const target = this._target();
-        const mine = TangramPuzzle.vertices(pl.id, pl);
-        const kind = PIECES.find(p => p.id === pl.id).kind;
-        const taken = st.pieces.filter(o => o.locked && o !== pl).map(o => TangramPuzzle.vertices(o.id, o));
-        for (const t of target) {
-            if (PIECES.find(p => p.id === t.id).kind !== kind) continue;
-            const tv = TangramPuzzle.vertices(t.id, t);
-            if (taken.some(v => TangramPuzzle.matches(v, tv, 0.05))) continue;
-            if (TangramPuzzle.matches(mine, tv)) {
-                Object.assign(pl, { x: t.x, y: t.y, rot: t.rot, flip: t.flip, locked: true });
-                // Повёрнутая/отражённая деталь могла совпасть за счёт симметрии — берём её собственные координаты места.
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /** Запись фигуры ГМом: деталь притягивается вершиной к ближайшей вершине соседней детали — так легко сложить фигуру без щелей. */
+    /**
+     * Магнит: вершина детали притягивается к ближайшей вершине соседней детали или углу силуэта.
+     * Это помогает ровно сложить фигуру, но ничего не подсказывает и ничего не фиксирует.
+     */
     _magnet(st, pl) {
         const mine = TangramPuzzle.vertices(pl.id, pl);
+        const anchors = st.pieces.filter(o => o !== pl).flatMap(o => TangramPuzzle.vertices(o.id, o));
+        if (!this._recording) anchors.push(...this._outlineCorners());
         let best = null;
-        for (const o of st.pieces) {
-            if (o === pl) continue;
-            for (const [u, v] of TangramPuzzle.vertices(o.id, o)) {
+        {
+            for (const [u, v] of anchors) {
                 for (const [x, y] of mine) {
                     const d = Math.hypot(u - x, v - y);
-                    if (d < 0.5 && (!best || d < best.d)) best = { d, dx: u - x, dy: v - y };
+                    if (d < MAGNET && (!best || d < best.d)) best = { d, dx: u - x, dy: v - y };
                 }
             }
         }
         if (best) { pl.x += best.dx; pl.y += best.dy; }
     }
 
+    /** Углы силуэта по внешнему контуру (внутренние стыки деталей не выдаём — это была бы подсказка). */
+    _outlineCorners() {
+        const polys = this._target().map(t => TangramPuzzle.vertices(t.id, t));
+        const pts = polys.flat();
+        const outer = pts.filter(([x, y]) => {
+            for (let k = 0; k < 8; k++) {
+                const a = (k / 8) * Math.PI * 2;
+                const q = [x + Math.cos(a) * 0.15, y + Math.sin(a) * 0.15];
+                if (!polys.some(poly => TangramPuzzle.inside(q, poly))) return true;
+            }
+            return false;
+        });
+        return outer;
+    }
+
     async _commit(state) {
         await this.savePuzzleState(state);
         this.render(false);
-        if (!this._recording && state.tangram.pieces.every(p => p.locked)) {
+        if (!this._recording && TangramPuzzle.covered(this._target(), state.tangram.pieces)) {
             this._unlocking = true;
             setTimeout(async () => { this._unlocking = false; await this.onUnlock(); }, 900);
         }
@@ -175,7 +205,7 @@ export class TangramPuzzle extends BasePuzzleLock {
         const svg = root.querySelector(".tangram-svg");
         if (!svg) return;
 
-        root.querySelectorAll(".tangram-piece:not(.locked)").forEach(el => {
+        root.querySelectorAll(".tangram-piece").forEach(el => {
             const id = el.dataset.id;
 
             el.addEventListener("pointerdown", (ev) => {
@@ -195,9 +225,8 @@ export class TangramPuzzle extends BasePuzzleLock {
                     if (!pl) return;
                     pl.x = Math.max(0.5, Math.min(AREA_W - 0.5, pl.x + (e.clientX - sx) / scale / UNIT));
                     pl.y = Math.max(0.5, Math.min(AREA_H - 0.5, pl.y + (e.clientY - sy) / scale / UNIT));
-                    if (this._recording) this._magnet(state.tangram, pl);
-                    if (this._trySnap(state.tangram, pl)) this.playSound("modules/enigma-box/sounds/lock_small01.ogg", 0.6);
-                    else this.playSound("modules/enigma-box/sounds/tileputdown.ogg", 0.4);
+                    this._magnet(state.tangram, pl);
+                    this.playSound("modules/enigma-box/sounds/tileputdown.ogg", 0.35);
                     await this._commit(state);
                 };
                 el.addEventListener("pointermove", move);
@@ -213,8 +242,8 @@ export class TangramPuzzle extends BasePuzzleLock {
                 if (!pl) return;
                 if (ev.shiftKey) pl.flip = !pl.flip;
                 else pl.rot = ((pl.rot || 0) + 45) % 360;
-                if (this._trySnap(state.tangram, pl)) this.playSound("modules/enigma-box/sounds/lock_small01.ogg", 0.6);
-                else this.playSound("modules/enigma-box/sounds/woodsqueak_a.ogg", 0.35);
+                // Поворот — тихо, без звука. Повёрнутая деталь снова притягивается к соседям.
+                this._magnet(state.tangram, pl);
                 await this._commit(state);
             });
         });
