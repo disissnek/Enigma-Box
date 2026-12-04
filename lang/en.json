@@ -42,7 +42,8 @@
             "lockpick-puzzle": "Lockpicking (Pins)",
             "cipher-puzzle": "Cipher",
             "scale-puzzle": "Scales",
-            "alchemy-puzzle": "Alchemy (Cauldron)"
+            "alchemy-puzzle": "Alchemy (Cauldron)",
+            "star-map": "Star Map"
         },
         "ItemLock": {
             "SlotCount": "Number of slots (1-5)",
@@ -246,6 +247,27 @@
             "RuinedText": "The potion is ruined. Pour it out and start again.",
             "EmptyLog": "The cauldron is empty.",
             "CauldronImg": "Cauldron"
+        },
+        "StarMapPuzzle": {
+            "Constellation": "Constellation",
+            "Dipper": "Big Dipper",
+            "Cassiopeia": "Cassiopeia",
+            "Orion": "Orion",
+            "Cygnus": "Cygnus",
+            "Crown": "Corona Borealis",
+            "Scorpius": "Scorpius",
+            "Custom": "Custom (from the field below)",
+            "CustomStars": "Custom constellation",
+            "CustomHint": "One star per line as \"x y\" (coordinates 0 to 10). Last line — connections by star number: 1-2, 2-3, 3-1.",
+            "Difficulty": "Difficulty",
+            "Easy": "Easy (few stars, large)",
+            "Medium": "Medium",
+            "Hard": "Hard (many stars, rotated)",
+            "ShowSketch": "Show a sketch of the constellation",
+            "SketchName": "Sketch caption",
+            "BgImg": "Sky background (optional)",
+            "Clear": "Erase all",
+            "Hint": "Click a star, then another to draw a line. Click a line to erase it. Right-click to deselect."
         }
     }
 }
