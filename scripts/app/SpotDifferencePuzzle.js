@@ -4,6 +4,30 @@ import { enigmaLocalize } from "../main.js";
 const MODULE_ID = "enigma-box";
 const DEFAULT_RADIUS = 6;   // радиус зоны, % ширины картинки
 
+// Пример «из коробки»: салун и его копия с семью отличиями. Зоны уже отмечены,
+// чтобы мастер мог сразу попробовать загадку. Свои картинки — свои зоны.
+const DEFAULT_A = "modules/enigma-box/img/saloon.webp";
+const DEFAULT_B = "modules/enigma-box/img/saloon_diff.webp";
+const DEFAULT_ZONES = {
+    differences: [
+        { x: 0.1003, y: 0.2176, r: 4.98 },  // пейзаж отражён
+        { x: 0.8427, y: 0.2639, r: 3.91 },  // овальный портрет вверх ногами
+        { x: 0.7896, y: 0.6338, r: 3.26 },  // пропала бутылка
+        { x: 0.7505, y: 0.6343, r: 3.23 },  // зелёная бутылка
+        { x: 0.6474, y: 0.6579, r: 2.09 },  // лишний стакан
+        { x: 0.2135, y: 0.6074, r: 5.58 },  // тёмная бочка
+        { x: 0.6536, y: 0.3426, r: 3.8 }    // бутылки на полке переставлены
+    ],
+    hidden: [
+        { x: 0.2135, y: 0.6074, r: 5.4 },   // бочка
+        { x: 0.8422, y: 0.6130, r: 3.6 },   // фонарь
+        { x: 0.8646, y: 0.6333, r: 2.4 },   // ваза
+        { x: 0.9792, y: 0.5926, r: 5.0 },   // тележное колесо
+        { x: 0.3828, y: 0.6574, r: 2.8 },   // пепельница
+        { x: 0.8427, y: 0.2639, r: 3.4 }    // овальный портрет
+    ]
+};
+
 export class SpotDifferencePuzzle extends BasePuzzleLock {
     static get APP_ID() { return "spot-difference"; }
 
@@ -25,8 +49,8 @@ export class SpotDifferencePuzzle extends BasePuzzleLock {
                         { value: "hidden", label: "ENIGMA.SpotDifferencePuzzle.ModeHidden" }
                     ]
                 },
-                { name: "imageA", label: "ENIGMA.SpotDifferencePuzzle.ImageA", type: "filepicker", value: "" },
-                { name: "imageB", label: "ENIGMA.SpotDifferencePuzzle.ImageB", type: "filepicker", value: "" },
+                { name: "imageA", label: "ENIGMA.SpotDifferencePuzzle.ImageA", type: "filepicker", value: DEFAULT_A },
+                { name: "imageB", label: "ENIGMA.SpotDifferencePuzzle.ImageB", type: "filepicker", value: DEFAULT_B },
                 { name: "items", label: "ENIGMA.SpotDifferencePuzzle.Items", type: "textarea", rows: 4, value: "", hint: "ENIGMA.SpotDifferencePuzzle.ItemsHint" },
                 { name: "maxMistakes", label: "ENIGMA.SpotDifferencePuzzle.MaxMistakes", type: "number", value: 0, min: 0, max: 50 }
             ]
@@ -36,14 +60,21 @@ export class SpotDifferencePuzzle extends BasePuzzleLock {
     _settings() {
         const cfg = this.config;
         const mode = cfg.mode === "hidden" ? "hidden" : "differences";
-        const zones = Array.isArray(cfg.zones) ? cfg.zones.filter(z => Number.isFinite(z?.x) && Number.isFinite(z?.y)) : [];
-        const items = String(cfg.items || "").split("\n").map(s => s.trim()).filter(Boolean);
+        const imageA = this.normalizeAssetPath(String(cfg.imageA ?? DEFAULT_A).trim());
+        const imageB = this.normalizeAssetPath(String(cfg.imageB ?? DEFAULT_B).trim());
+        const isDemo = imageA === DEFAULT_A && (mode === "hidden" || !imageB || imageB === DEFAULT_B);
+        let zones = Array.isArray(cfg.zones) ? cfg.zones.filter(z => Number.isFinite(z?.x) && Number.isFinite(z?.y)) : [];
+        if (!zones.length && isDemo) zones = DEFAULT_ZONES[mode];
+        let items = String(cfg.items || "").split("\n").map(s => s.trim()).filter(Boolean);
+        if (!items.length && isDemo && mode === "hidden") {
+            items = enigmaLocalize("ENIGMA.SpotDifferencePuzzle.DefaultItems").split("\n").map(s => s.trim()).filter(Boolean);
+        }
         return {
             mode,
             zones,
             items,
-            imageA: this.normalizeAssetPath(String(cfg.imageA || "").trim()),
-            imageB: this.normalizeAssetPath(String(cfg.imageB || "").trim()),
+            imageA,
+            imageB,
             maxMistakes: BasePuzzleLock.clampInt(cfg.maxMistakes, 0, 50, 0)
         };
     }

@@ -28,29 +28,45 @@ export class RunePlatesPuzzle extends BasePuzzleLock {
     }
 
     static get formConfiguration() {
-        return {
-            inputs: [
-                {
-                    name: "difficulty", label: "ENIGMA.RunePlatesPuzzle.Difficulty", type: "select", value: "medium",
-                    options: [
-                        { value: "easy", label: "ENIGMA.RunePlatesPuzzle.Easy" },
-                        { value: "medium", label: "ENIGMA.RunePlatesPuzzle.Medium" },
-                        { value: "hard", label: "ENIGMA.RunePlatesPuzzle.Hard" }
-                    ]
-                },
-                {
-                    name: "pattern", label: "ENIGMA.RunePlatesPuzzle.Pattern", type: "select", value: "cross",
-                    options: [
-                        { value: "cross", label: "ENIGMA.RunePlatesPuzzle.Cross" },
-                        { value: "diagonal", label: "ENIGMA.RunePlatesPuzzle.Diagonal" },
-                        { value: "row", label: "ENIGMA.RunePlatesPuzzle.Row" }
-                    ]
-                },
-                { name: "showMoves", label: "ENIGMA.RunePlatesPuzzle.ShowMoves", type: "checkbox", value: true },
-                { name: "plateSound", label: "ENIGMA.RunePlatesPuzzle.Sound", type: "audiopicker", value: "modules/enigma-box/sounds/stoneslide02.wav" },
-                { name: "bgImg", label: "ENIGMA.RunePlatesPuzzle.BgImg", type: "filepicker", value: "" }
-            ]
-        };
+        return { inputs: RunePlatesPuzzle.formInputs({}) };
+    }
+
+    /** Если включены свои картинки — по полю на каждую плиту (9, 16 или 25). */
+    static formInputs(config) {
+        const inputs = [
+            {
+                name: "difficulty", label: "ENIGMA.RunePlatesPuzzle.Difficulty", type: "select", value: "medium", rerender: true,
+                options: [
+                    { value: "easy", label: "ENIGMA.RunePlatesPuzzle.Easy" },
+                    { value: "medium", label: "ENIGMA.RunePlatesPuzzle.Medium" },
+                    { value: "hard", label: "ENIGMA.RunePlatesPuzzle.Hard" }
+                ]
+            },
+            {
+                name: "pattern", label: "ENIGMA.RunePlatesPuzzle.Pattern", type: "select", value: "cross",
+                options: [
+                    { value: "cross", label: "ENIGMA.RunePlatesPuzzle.Cross" },
+                    { value: "diagonal", label: "ENIGMA.RunePlatesPuzzle.Diagonal" },
+                    { value: "row", label: "ENIGMA.RunePlatesPuzzle.Row" }
+                ]
+            },
+            { name: "showMoves", label: "ENIGMA.RunePlatesPuzzle.ShowMoves", type: "checkbox", value: true },
+            { name: "plateSound", label: "ENIGMA.RunePlatesPuzzle.Sound", type: "audiopicker", value: "modules/enigma-box/sounds/stoneslide02.wav" },
+            { name: "bgImg", label: "ENIGMA.RunePlatesPuzzle.BgImg", type: "filepicker", value: "" },
+            { name: "useImages", label: "ENIGMA.RunePlatesPuzzle.UseImages", type: "checkbox", value: false, rerender: true, hint: "ENIGMA.RunePlatesPuzzle.UseImagesHint" }
+        ];
+        if (BasePuzzleLock.toBool(config?.useImages)) {
+            const size = (DIFFICULTY[config?.difficulty] || DIFFICULTY.medium).size;
+            for (let i = 0; i < size * size; i++) {
+                inputs.push({
+                    name: `plateImg${i}`,
+                    label: enigmaLocalize("ENIGMA.RunePlatesPuzzle.PlateImg", { n: i + 1, row: Math.floor(i / size) + 1, col: (i % size) + 1 }),
+                    type: "filepicker",
+                    value: ""
+                });
+            }
+        }
+        return inputs;
     }
 
     _settings() {
@@ -97,7 +113,11 @@ export class RunePlatesPuzzle extends BasePuzzleLock {
         data.size = s.size;
         data.cell = s.size >= 5 ? 66 : 80;
         data.solved = p.lit.every(Boolean);
-        data.plates = p.lit.map((on, i) => ({ i, on, rune: p.runes[i % p.runes.length] }));
+        const useImages = BasePuzzleLock.toBool(this.config.useImages);
+        data.plates = p.lit.map((on, i) => {
+            const img = useImages ? this.normalizeAssetPath(String(this.config[`plateImg${i}`] || "").trim()) : "";
+            return { i, on, rune: p.runes[i % p.runes.length], img };
+        });
         data.showMoves = this.config.showMoves === undefined ? true : BasePuzzleLock.toBool(this.config.showMoves);
         data.moves = enigmaLocalize("ENIGMA.RunePlatesPuzzle.Moves", { n: p.moves || 0 });
         data.t = {

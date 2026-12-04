@@ -618,6 +618,9 @@
 .rune-plate span { font-size: 34px; line-height: 1; color: #1c1b1a; text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.12), -1px -1px 0 rgba(0, 0, 0, 0.6); transition: color 0.35s ease, text-shadow 0.35s ease; }
 .rune-plate.on { box-shadow: inset 2px 2px 3px rgba(255, 255, 255, 0.12), inset -3px -3px 5px rgba(0, 0, 0, 0.6), 0 0 14px rgba(90, 200, 255, 0.45); }
 .rune-plate.on span { color: #bff0ff; text-shadow: 0 0 6px #5ac8ff, 0 0 16px #2a8cd8; }
+.rune-plate img { width: 72%; height: 72%; object-fit: contain; border: none; pointer-events: none; filter: grayscale(1) brightness(0.4) contrast(1.1); transition: filter 0.35s ease; }
+.rune-plate.on img { filter: drop-shadow(0 0 6px #5ac8ff) drop-shadow(0 0 12px #2a8cd8) brightness(1.1); }
+.rune-floor.solved .rune-plate.on img { filter: drop-shadow(0 0 8px #ffcf5a) drop-shadow(0 0 16px #e89a2a) brightness(1.15); }
 .rune-floor.solved .rune-plate.on span { color: #fff2c4; text-shadow: 0 0 8px #ffcf5a, 0 0 20px #e89a2a; }
 .rune-controls { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
 .rune-hint { flex: 1 1 auto; font-size: 12px; font-style: italic; opacity: 0.75; text-align: left; }

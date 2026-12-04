@@ -36,12 +36,12 @@
             <label>{{input.label}}</label>
             {{#if (eq input.type 'text')}}<input type="text" name="{{input.name}}" value="{{input.value}}" {{#if input.rerender}}data-rerender="1"{{/if}}>{{/if}}
             {{#if (eq input.type 'select')}}
-                <select name="{{input.name}}">
+                <select name="{{input.name}}" {{#if input.rerender}}data-rerender="1"{{/if}}>
                     {{#each input.options as |opt|}}<option value="{{opt.value}}" {{#if opt.selected}}selected{{/if}}>{{opt.label}}</option>{{/each}}
                 </select>
             {{/if}}
             {{#if (eq input.type 'textarea')}}<textarea name="{{input.name}}" rows="{{#if input.rows}}{{input.rows}}{{else}}4{{/if}}">{{input.value}}</textarea>{{/if}}
-            {{#if (eq input.type 'checkbox')}}<input type="checkbox" name="{{input.name}}" {{checked input.checked}}>{{/if}}
+            {{#if (eq input.type 'checkbox')}}<input type="checkbox" name="{{input.name}}" {{checked input.checked}} {{#if input.rerender}}data-rerender="1"{{/if}}>{{/if}}
             {{#if (eq input.type 'number')}}<input type="number" name="{{input.name}}" value="{{input.value}}" min="{{input.min}}" max="{{input.max}}">{{/if}}
             {{#if (eq input.type 'filepicker')}}
                 <div class="form-fields">
