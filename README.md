@@ -16,7 +16,7 @@
 
 1. Open Foundry VTT and go to the **Add-on Modules** tab.
 2. Click **Install Module**.
-3. Paste the manifest URL of this module into the "Manifest URL" field and click Install.
+3. Paste the manifest URL `https://github.com/disissnek/Enigma-Box/releases/latest/download/module.json` into the "Manifest URL" field and click Install.
 
 **Required Dependencies:**
 * [libWrapper](https://foundryvtt.com/packages/lib-wrapper) (Required for intercepting clicks on doors and chests).
@@ -103,7 +103,7 @@ If you encounter a bug or have ideas for new puzzles, please open an Issue in th
 
 1. Откройте Foundry VTT и перейдите на вкладку **Add-on Modules**.
 2. Нажмите **Install Module**.
-3. Вставьте ссылку на манифест модуля в поле "Manifest URL" и нажмите Install.
+3. Вставьте ссылку на манифест `https://github.com/disissnek/Enigma-Box/releases/latest/download/module.json` в поле "Manifest URL" и нажмите Install.
 
 **Обязательные зависимости:**
 * [libWrapper](https://foundryvtt.com/packages/lib-wrapper) (Без него не будет работать перехват кликов по дверям и сундукам).
