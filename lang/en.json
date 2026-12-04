@@ -43,7 +43,9 @@
             "cipher-puzzle": "Cipher",
             "scale-puzzle": "Scales",
             "alchemy-puzzle": "Alchemy (Cauldron)",
-            "star-map": "Star Map"
+            "star-map": "Star Map",
+            "logic-grid": "Logic Grid",
+            "music-box": "Music Box"
         },
         "ItemLock": {
             "SlotCount": "Number of slots (1-5)",
@@ -268,6 +270,38 @@
             "BgImg": "Sky background (optional)",
             "Clear": "Erase all",
             "Hint": "Click a star, then another to draw a line. Click a line to erase it. Right-click to deselect."
+        },
+        "LogicGridPuzzle": {
+            "Slots": "Places",
+            "SlotsHint": "Separated by \"|\", e.g. Left | Centre | Right.",
+            "Categories": "Categories",
+            "CategoriesHint": "One per line: Name: item | item | … List items IN THE CORRECT ORDER of places — this is the answer. Players see options shuffled. Image: Ambassador = amb.png.",
+            "Clues": "Clues",
+            "CluesHint": "One clue per line. Make sure they lead to a single answer.",
+            "ShowCount": "\"Check\" button (shows how many cells are correct)",
+            "PaperImg": "Clue sheet background",
+            "CountMismatch": "GM only: categories {list} do not have as many items as places ({n}).",
+            "CluesTitle": "What is known",
+            "Check": "Check",
+            "Clear": "Clear",
+            "Correct": "Correct: {n} of {total}",
+            "Hint": "Click a cell to choose, right-click to clear. Click a clue to strike it out."
+        },
+        "MusicBoxPuzzle": {
+            "Melody": "Melody",
+            "MelodyHint": "Notes separated by spaces: C D E F G A B, sharps/flats: F# Bb, octave as a digit: C5. Rest: \"-\". Each note is one drum step.",
+            "Scale": "Scale (drum rows)",
+            "ScaleHint": "Notes available on the comb. Extra notes make it harder. Melody notes are added automatically.",
+            "Tempo": "Tempo (beats per minute)",
+            "AllowListen": "\"Hum the melody\" button (players can hear the original)",
+            "NoteNames": "Note labels",
+            "NamesRu": "do, re, mi…",
+            "NamesLatin": "C, D, E…",
+            "NamesNone": "No labels",
+            "Play": "Wind up",
+            "Listen": "Hum the melody",
+            "Clear": "Remove pins",
+            "Hint": "Click to place or remove a pin. \"Wind up\" plays what you have."
         }
     }
 }

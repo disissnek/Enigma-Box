@@ -552,3 +552,55 @@
 .star-hint { flex: 1 1 auto; }
 .star-hint { font-size: 12px; font-style: italic; opacity: 0.75; text-align: left; }
 .star-clear { width: auto; flex: 0 0 auto; }
+
+/* ==========================================
+   20. ЛОГИЧЕСКАЯ ТАБЛИЦА (Logic Grid)
+========================================== */
+.logic-layout { display: flex; flex-direction: column; gap: 12px; }
+.logic-clues { padding: 12px 16px; text-align: left; background: #ecdfc2; background-size: cover; border: 1px solid #8a6d45; border-radius: 4px; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35), inset 0 0 30px rgba(120, 80, 30, 0.25); color: #2b1d12; }
+.logic-clues-title { font-weight: bold; font-size: 15px; margin-bottom: 4px; font-family: "Modesto Condensed", serif; letter-spacing: 0.5px; }
+.logic-clues ol { margin: 0; padding-left: 22px; }
+.logic-clue { margin: 3px 0; cursor: pointer; font-style: italic; transition: opacity 0.2s ease; }
+.logic-clue:hover { color: #6b1a1a; }
+.logic-clue.struck { text-decoration: line-through; opacity: 0.45; }
+.logic-board { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 4px; background: none; border: none; margin: 0; }
+.logic-board thead { background: none; text-shadow: none; }
+.logic-board th { padding: 4px; font-size: 13px; color: #3a2614; background: none; text-align: center; }
+.logic-board .logic-row-title { text-align: right; padding-right: 8px; white-space: nowrap; }
+.logic-cell { position: relative; height: 52px; padding: 4px; text-align: center; vertical-align: middle; cursor: pointer; background: rgba(255, 250, 235, 0.55); border: 1px dashed #8a6d45; border-radius: 6px; transition: background 0.15s ease; }
+.logic-cell:hover { background: rgba(255, 240, 200, 0.85); }
+.logic-cell.filled { border-style: solid; background: rgba(255, 248, 225, 0.9); }
+.logic-cell img { display: block; height: 30px; margin: 0 auto 2px; border: none; }
+.logic-cell span { font-size: 13px; font-weight: bold; color: #2b1d12; }
+.logic-empty { opacity: 0.35; font-size: 18px !important; }
+.logic-picker { display: none; position: absolute; left: 50%; top: 100%; z-index: 20; min-width: 130px; transform: translateX(-50%); margin-top: 4px; padding: 4px; background: #f6ecd4; border: 1px solid #6b4a2b; border-radius: 6px; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45); }
+.logic-picker.open { display: block; }
+.logic-option { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 4px; text-align: left; white-space: nowrap; }
+.logic-option:hover { background: #e2cfa4; }
+.logic-option.used { opacity: 0.5; }
+.logic-option img { height: 24px; margin: 0; border: none; }
+.logic-option span { font-weight: normal; }
+.logic-controls { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 10px; }
+.logic-hint { flex: 1 1 auto; font-size: 12px; font-style: italic; opacity: 0.75; text-align: left; }
+.logic-checked { font-weight: bold; color: #3a2614; white-space: nowrap; }
+.logic-controls button { width: auto; flex: 0 0 auto; }
+
+/* ==========================================
+   21. МУЗЫКАЛЬНАЯ ШКАТУЛКА (Music Box)
+========================================== */
+.mb-box { display: flex; align-items: stretch; gap: 0; padding: 14px; background: linear-gradient(160deg, #5a3a22, #3b2414); border: 3px solid #2a170b; border-radius: 10px; box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.6), 0 4px 10px rgba(0, 0, 0, 0.5); }
+.mb-comb { display: flex; flex-direction: column; justify-content: space-around; padding: 6px 0; margin-right: -6px; z-index: 1; }
+.mb-tine-row { display: flex; align-items: center; justify-content: flex-end; gap: 6px; height: 30px; }
+.mb-note { min-width: 34px; font-size: 12px; font-weight: bold; color: #f3dfb0; text-align: right; text-shadow: 0 1px 2px #000; }
+.mb-tine { display: block; height: 6px; border-radius: 3px 0 0 3px; background: linear-gradient(#f2f3f5, #9a9ea4 60%, #6f7378); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.mb-drum { flex: 1 1 auto; display: flex; padding: 6px 4px; overflow-x: auto; border-radius: 14px; background: linear-gradient(#7a5a22 0%, #d9b45e 30%, #f6dc9a 48%, #c99a42 70%, #6d4f1c 100%); box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5); }
+.mb-col { flex: 1 0 26px; display: flex; flex-direction: column; justify-content: space-around; border-right: 1px solid rgba(80, 50, 10, 0.25); transition: background 0.1s ease; }
+.mb-col:nth-child(4n) { border-right-color: rgba(80, 50, 10, 0.55); }
+.mb-col.playing { background: rgba(255, 255, 255, 0.35); }
+.mb-cell { height: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.mb-pin { width: 8px; height: 8px; border-radius: 50%; background: rgba(60, 35, 5, 0.35); transition: all 0.12s ease; }
+.mb-cell:hover .mb-pin { background: rgba(60, 35, 5, 0.6); }
+.mb-cell.on .mb-pin { width: 14px; height: 14px; background: radial-gradient(circle at 35% 30%, #ffffff, #b9bcc2 45%, #5f6368); box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.6); }
+.mb-controls { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 10px; }
+.mb-hint { flex: 1 1 auto; font-size: 12px; font-style: italic; opacity: 0.75; text-align: left; }
+.mb-controls button { width: auto; flex: 0 0 auto; }

@@ -1,0 +1,51 @@
+<div class="puzzle-inner-content">
+    <h1>{{docName}}</h1>
+    {{#if description}}<p class="enigma-desc">{{{description}}}</p>{{/if}}
+    {{#if gmWarning}}<p class="enigma-gm-note warn"><i class="fas fa-exclamation-triangle"></i> {{gmWarning}}</p>{{/if}}
+
+    <div class="logic-layout">
+        <div class="logic-clues" {{#if paperImg}}style="background-image: url('{{{paperImg}}}');"{{/if}}>
+            <div class="logic-clues-title">{{t.clues}}</div>
+            <ol>
+                {{#each clues as |c|}}<li class="logic-clue {{#if c.struck}}struck{{/if}}" data-i="{{c.i}}">{{c.text}}</li>{{/each}}
+            </ol>
+        </div>
+
+        <table class="logic-board">
+            <thead>
+                <tr><th></th>{{#each slots as |slot|}}<th>{{slot}}</th>{{/each}}</tr>
+            </thead>
+            <tbody>
+                {{#each rows as |row|}}
+                    <tr>
+                        <th class="logic-row-title">{{row.title}}</th>
+                        {{#each row.cells as |cell|}}
+                            <td class="logic-cell {{#if cell.filled}}filled{{/if}}" data-r="{{cell.r}}" data-c="{{cell.c}}">
+                                {{#if cell.filled}}
+                                    {{#if cell.img}}<img src="{{{cell.img}}}">{{/if}}
+                                    <span>{{cell.name}}</span>
+                                {{else}}
+                                    <span class="logic-empty">?</span>
+                                {{/if}}
+                                <div class="logic-picker">
+                                    {{#each ../options as |o|}}
+                                        <div class="logic-option {{#if o.used}}used{{/if}}" data-i="{{o.i}}">
+                                            {{#if o.img}}<img src="{{{o.img}}}">{{/if}}<span>{{o.name}}</span>
+                                        </div>
+                                    {{/each}}
+                                </div>
+                            </td>
+                        {{/each}}
+                    </tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="logic-controls">
+        <span class="logic-hint">{{t.hint}}</span>
+        {{#if checked}}<span class="logic-checked">{{checked}}</span>{{/if}}
+        {{#if showCount}}<button type="button" class="logic-check"><i class="fas fa-search"></i> {{t.check}}</button>{{/if}}
+        <button type="button" class="logic-clear"><i class="fas fa-eraser"></i> {{t.clear}}</button>
+    </div>
+</div>
