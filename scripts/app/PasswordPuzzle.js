@@ -8,8 +8,8 @@ export class PasswordPuzzle extends BasePuzzleLock {
 
     static get formConfiguration() {
         const inputs = [
-            { name: "keypadBg", label: enigmaLocalize("ENIGMA.PasswordPuzzle.KeypadBg"), type: "filepicker", value: "modules/enigma-box/img/cifers_bg.jpg" },
-            { name: "keyBtnBg", label: enigmaLocalize("ENIGMA.PasswordPuzzle.KeyBtnBg"), type: "filepicker", value: "modules/enigma-box/img/cifer_btn.png" },
+            { name: "keypadBg", label: enigmaLocalize("ENIGMA.PasswordPuzzle.KeypadBg"), type: "filepicker", value: "modules/enigma-box/img/cifers_bg.jpg", look: true },
+            { name: "keyBtnBg", label: enigmaLocalize("ENIGMA.PasswordPuzzle.KeyBtnBg"), type: "filepicker", value: "modules/enigma-box/img/cifer_btn.png", look: true },
             { name: "password", label: enigmaLocalize("ENIGMA.PasswordPuzzle.Password"), type: "text", value: "1234" }
         ];
 
@@ -19,7 +19,8 @@ export class PasswordPuzzle extends BasePuzzleLock {
                 name: `keyImg${i}`,
                 label: enigmaLocalize("ENIGMA.PasswordPuzzle.KeyImg", { num: i, digit: digitLabel }),
                 type: "filepicker",
-                value: ""
+                value: "",
+                look: true
             });
         }
 

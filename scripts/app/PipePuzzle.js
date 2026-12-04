@@ -53,7 +53,7 @@ export class PipePuzzle extends BasePuzzleLock {
                         { value: "hard", label: "ENIGMA.PipePuzzle.Hard" }
                     ]
                 },
-                { name: "pipeSound", label: "ENIGMA.PipePuzzle.Sound", type: "audiopicker", value: "modules/enigma-box/sounds/metal_move01.wav" }
+                { name: "pipeSound", label: "ENIGMA.PipePuzzle.Sound", type: "audiopicker", value: "modules/enigma-box/sounds/metal_move01.wav", look: true }
             ]
         };
     }

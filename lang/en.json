@@ -354,6 +354,7 @@
             "EditHint": "Click to add a zone, scroll over a zone to resize, right-click to delete.",
             "Reset": "Reset finds",
             "DefaultItems": "Barrel\nLantern\nVase\nWagon wheel\nAshtray\nOval portrait"
-        }
+        },
+        "ConfigLookSection": "Images and sounds"
     }
 }

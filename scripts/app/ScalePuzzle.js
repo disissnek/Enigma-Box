@@ -35,17 +35,17 @@ export class ScalePuzzle extends BasePuzzleLock {
                         { value: "sample", label: "ENIGMA.ScalePuzzle.ModeSample" }
                     ]
                 },
-                { name: "targetWeight", label: "ENIGMA.ScalePuzzle.TargetWeight", type: "number", value: 10, min: 1, max: 999 },
+                { name: "targetWeight", label: "ENIGMA.ScalePuzzle.TargetWeight", type: "number", value: 10, min: 1, max: 999, showIf: { field: "targetMode", equals: ["left", "right", "sample"] } },
                 { name: "weightsConfig", label: "ENIGMA.ScalePuzzle.Weights", type: "text", value: "gruz2:4,gruz3:7,gruz4:3,gruz5:6,gruz6:9,gruz1:5", hint: "ENIGMA.ScalePuzzle.WeightsHint" },
                 { name: "maxPerPan", label: "ENIGMA.ScalePuzzle.MaxPerPan", type: "number", value: 3, min: 0, max: 20 },
                 { name: "requireAll", label: "ENIGMA.ScalePuzzle.RequireAll", type: "checkbox", value: true },
                 { name: "hideValues", label: "ENIGMA.ScalePuzzle.HideValues", type: "checkbox", value: true },
-                { name: "sampleImg", label: "ENIGMA.ScalePuzzle.SampleImg", type: "filepicker", value: "" },
-                { name: "bgImg", label: "ENIGMA.ScalePuzzle.BgImg", type: "filepicker", value: "modules/enigma-box/img/backgir.jpg" },
-                { name: "standImg", label: "ENIGMA.ScalePuzzle.StandImg", type: "filepicker", value: "modules/enigma-box/img/ves4.png" },
-                { name: "beamImg", label: "ENIGMA.ScalePuzzle.BeamImg", type: "filepicker", value: "modules/enigma-box/img/ves3.png" },
-                { name: "panBackImg", label: "ENIGMA.ScalePuzzle.PanBackImg", type: "filepicker", value: "modules/enigma-box/img/ves1.png" },
-                { name: "panFrontImg", label: "ENIGMA.ScalePuzzle.PanFrontImg", type: "filepicker", value: "modules/enigma-box/img/ves2.png" }
+                { name: "sampleImg", label: "ENIGMA.ScalePuzzle.SampleImg", type: "filepicker", value: "", look: true, showIf: { field: "targetMode", equals: "sample" } },
+                { name: "bgImg", label: "ENIGMA.ScalePuzzle.BgImg", type: "filepicker", value: "modules/enigma-box/img/backgir.jpg", look: true },
+                { name: "standImg", label: "ENIGMA.ScalePuzzle.StandImg", type: "filepicker", value: "modules/enigma-box/img/ves4.png", look: true },
+                { name: "beamImg", label: "ENIGMA.ScalePuzzle.BeamImg", type: "filepicker", value: "modules/enigma-box/img/ves3.png", look: true },
+                { name: "panBackImg", label: "ENIGMA.ScalePuzzle.PanBackImg", type: "filepicker", value: "modules/enigma-box/img/ves1.png", look: true },
+                { name: "panFrontImg", label: "ENIGMA.ScalePuzzle.PanFrontImg", type: "filepicker", value: "modules/enigma-box/img/ves2.png", look: true }
             ]
         };
     }

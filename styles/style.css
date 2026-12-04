@@ -656,3 +656,7 @@
 .spot-controls button { width: auto; flex: 0 0 auto; margin-left: auto; }
 .spot-controls button + button { margin-left: 0; }
 .spot-edit.active { background: #d4a94a; color: #2b1d12; }
+
+/* Сворачиваемый блок «Картинки и звуки» в настройках */
+.enigma-box-config details.enigma-look { margin: 10px 0 4px; padding: 4px 8px; border: 1px solid rgba(0, 0, 0, 0.2); border-radius: 4px; }
+.enigma-box-config details.enigma-look > summary { cursor: pointer; font-weight: bold; padding: 4px 0; }

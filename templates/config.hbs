@@ -42,7 +42,7 @@
             {{/if}}
             {{#if (eq input.type 'textarea')}}<textarea name="{{input.name}}" rows="{{#if input.rows}}{{input.rows}}{{else}}4{{/if}}">{{input.value}}</textarea>{{/if}}
             {{#if (eq input.type 'checkbox')}}<input type="checkbox" name="{{input.name}}" {{checked input.checked}} {{#if input.rerender}}data-rerender="1"{{/if}}>{{/if}}
-            {{#if (eq input.type 'number')}}<input type="number" name="{{input.name}}" value="{{input.value}}" min="{{input.min}}" max="{{input.max}}">{{/if}}
+            {{#if (eq input.type 'number')}}<input type="number" name="{{input.name}}" value="{{input.value}}" min="{{input.min}}" max="{{input.max}}" {{#if input.rerender}}data-rerender="1"{{/if}}>{{/if}}
             {{#if (eq input.type 'filepicker')}}
                 <div class="form-fields">
                     {{filePicker target=input.name type="imagevideo"}}
@@ -58,6 +58,39 @@
             {{#if input.hint}}<p class="hint">{{input.hint}}</p>{{/if}}
         </div>
     {{/each}}
+
+    {{#if lookInputs.length}}
+        <details class="enigma-look" {{#if lookOpen}}open{{/if}}>
+            <summary>{{labels.lookSection}} ({{lookInputs.length}})</summary>
+        {{#each lookInputs as |input|}}
+            <div class="form-group {{#if (eq input.type 'textarea')}}stacked{{/if}}">
+                <label>{{input.label}}</label>
+                {{#if (eq input.type 'text')}}<input type="text" name="{{input.name}}" value="{{input.value}}" {{#if input.rerender}}data-rerender="1"{{/if}}>{{/if}}
+                {{#if (eq input.type 'select')}}
+                    <select name="{{input.name}}" {{#if input.rerender}}data-rerender="1"{{/if}}>
+                        {{#each input.options as |opt|}}<option value="{{opt.value}}" {{#if opt.selected}}selected{{/if}}>{{opt.label}}</option>{{/each}}
+                    </select>
+                {{/if}}
+                {{#if (eq input.type 'textarea')}}<textarea name="{{input.name}}" rows="{{#if input.rows}}{{input.rows}}{{else}}4{{/if}}">{{input.value}}</textarea>{{/if}}
+                {{#if (eq input.type 'checkbox')}}<input type="checkbox" name="{{input.name}}" {{checked input.checked}} {{#if input.rerender}}data-rerender="1"{{/if}}>{{/if}}
+                {{#if (eq input.type 'number')}}<input type="number" name="{{input.name}}" value="{{input.value}}" min="{{input.min}}" max="{{input.max}}" {{#if input.rerender}}data-rerender="1"{{/if}}>{{/if}}
+                {{#if (eq input.type 'filepicker')}}
+                    <div class="form-fields">
+                        {{filePicker target=input.name type="imagevideo"}}
+                        <input class="image" type="text" name="{{input.name}}" value="{{input.value}}">
+                    </div>
+                {{/if}}
+                {{#if (eq input.type 'audiopicker')}}
+                    <div class="form-fields">
+                        {{filePicker target=input.name type="audio"}}
+                        <input class="audio" type="text" name="{{input.name}}" value="{{input.value}}">
+                    </div>
+                {{/if}}
+                {{#if input.hint}}<p class="hint">{{input.hint}}</p>{{/if}}
+            </div>
+        {{/each}}
+        </details>
+    {{/if}}
 
     <button type="submit" style="margin-top: 15px;"><i class="fas fa-save"></i> {{labels.save}}</button>
 </form>

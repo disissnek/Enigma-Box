@@ -69,7 +69,7 @@ export class StarMapPuzzle extends BasePuzzleLock {
                         { value: "custom", label: "ENIGMA.StarMapPuzzle.Custom" }
                     ]
                 },
-                { name: "customStars", label: "ENIGMA.StarMapPuzzle.CustomStars", type: "textarea", rows: 4, value: "", hint: "ENIGMA.StarMapPuzzle.CustomHint" },
+                { name: "customStars", label: "ENIGMA.StarMapPuzzle.CustomStars", type: "textarea", rows: 4, value: "", hint: "ENIGMA.StarMapPuzzle.CustomHint", showIf: { field: "constellation", equals: "custom" } },
                 {
                     name: "difficulty", label: "ENIGMA.StarMapPuzzle.Difficulty", type: "select", value: "medium",
                     options: [
@@ -79,8 +79,8 @@ export class StarMapPuzzle extends BasePuzzleLock {
                     ]
                 },
                 { name: "showSketch", label: "ENIGMA.StarMapPuzzle.ShowSketch", type: "checkbox", value: true },
-                { name: "sketchName", label: "ENIGMA.StarMapPuzzle.SketchName", type: "text", value: "" },
-                { name: "bgImg", label: "ENIGMA.StarMapPuzzle.BgImg", type: "filepicker", value: "" }
+                { name: "sketchName", label: "ENIGMA.StarMapPuzzle.SketchName", type: "text", value: "", showIf: { flag: "showSketch" } },
+                { name: "bgImg", label: "ENIGMA.StarMapPuzzle.BgImg", type: "filepicker", value: "", look: true }
             ]
         };
     }

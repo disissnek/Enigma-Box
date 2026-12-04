@@ -15,7 +15,8 @@ export class ItemLock extends BasePuzzleLock {
                 name: `item${i}`,
                 label: enigmaLocalize("ENIGMA.ItemLock.ItemLabel", { num: i + 1 }),
                 type: "text",
-                value: ""
+                value: "",
+                showIf: { count: "slotCount", index: i }
             });
         }
         return { inputs };

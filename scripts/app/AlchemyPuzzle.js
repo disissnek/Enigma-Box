@@ -56,9 +56,9 @@ export class AlchemyPuzzle extends BasePuzzleLock {
                 { name: "showAllActions", label: "ENIGMA.AlchemyPuzzle.ShowAllActions", type: "checkbox", value: false },
                 { name: "resultName", label: "ENIGMA.AlchemyPuzzle.ResultName", type: "text", value: "" },
                 { name: "resultColor", label: "ENIGMA.AlchemyPuzzle.ResultColor", type: "text", value: "#b06cff" },
-                { name: "addSound", label: "ENIGMA.AlchemyPuzzle.AddSound", type: "audiopicker", value: "modules/enigma-box/sounds/tileputdown.ogg" },
-                { name: "cauldronImg", label: "ENIGMA.AlchemyPuzzle.CauldronImg", type: "filepicker", value: "modules/enigma-box/img/alch_cauldron.png" },
-                { name: "bgImg", label: "ENIGMA.AlchemyPuzzle.BgImg", type: "filepicker", value: "modules/enigma-box/img/backgir.jpg" }
+                { name: "addSound", label: "ENIGMA.AlchemyPuzzle.AddSound", type: "audiopicker", value: "modules/enigma-box/sounds/tileputdown.ogg", look: true },
+                { name: "cauldronImg", label: "ENIGMA.AlchemyPuzzle.CauldronImg", type: "filepicker", value: "modules/enigma-box/img/alch_cauldron.png", look: true },
+                { name: "bgImg", label: "ENIGMA.AlchemyPuzzle.BgImg", type: "filepicker", value: "modules/enigma-box/img/backgir.jpg", look: true }
             ]
         };
     }

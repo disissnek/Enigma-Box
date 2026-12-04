@@ -26,7 +26,7 @@ export class LogicGridPuzzle extends BasePuzzleLock {
                 { name: "categories", label: "ENIGMA.LogicGridPuzzle.Categories", type: "textarea", rows: 4, value: DEFAULT_CATEGORIES(), hint: "ENIGMA.LogicGridPuzzle.CategoriesHint" },
                 { name: "clues", label: "ENIGMA.LogicGridPuzzle.Clues", type: "textarea", rows: 6, value: DEFAULT_CLUES(), hint: "ENIGMA.LogicGridPuzzle.CluesHint" },
                 { name: "showCount", label: "ENIGMA.LogicGridPuzzle.ShowCount", type: "checkbox", value: false },
-                { name: "paperImg", label: "ENIGMA.LogicGridPuzzle.PaperImg", type: "filepicker", value: "" }
+                { name: "paperImg", label: "ENIGMA.LogicGridPuzzle.PaperImg", type: "filepicker", value: "", look: true }
             ]
         };
     }

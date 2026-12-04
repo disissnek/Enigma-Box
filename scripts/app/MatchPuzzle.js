@@ -8,8 +8,8 @@ export class MatchPuzzle extends BasePuzzleLock {
 
     static get formConfiguration() {
         const inputs = [
-            { name: "frameImg", label: enigmaLocalize("ENIGMA.MatchPuzzle.FrameImg"), type: "filepicker", value: "modules/enigma-box/img/frame2.png" },
-            { name: "stoneBg", label: enigmaLocalize("ENIGMA.MatchPuzzle.StoneBg"), type: "filepicker", value: "modules/enigma-box/img/tablic.jpg" },
+            { name: "frameImg", label: enigmaLocalize("ENIGMA.MatchPuzzle.FrameImg"), type: "filepicker", value: "modules/enigma-box/img/frame2.png", look: true },
+            { name: "stoneBg", label: enigmaLocalize("ENIGMA.MatchPuzzle.StoneBg"), type: "filepicker", value: "modules/enigma-box/img/tablic.jpg", look: true },
             { name: "colCount", label: enigmaLocalize("ENIGMA.MatchPuzzle.ColCount"), type: "number", value: 3, min: 2, max: 4 },
             { name: "rowCount", label: enigmaLocalize("ENIGMA.MatchPuzzle.RowCount"), type: "number", value: 2, min: 1, max: 3 }
         ];
@@ -20,7 +20,8 @@ export class MatchPuzzle extends BasePuzzleLock {
                 name: `col${c}_img`,
                 label: enigmaLocalize("ENIGMA.MatchPuzzle.CharImg", { num: charNum }),
                 type: "filepicker",
-                value: "icons/svg/mystery-man.svg"
+                value: "icons/svg/mystery-man.svg",
+                showIf: { count: "colCount", index: c }
             });
             for (let r = 0; r < 3; r++) {
                 const factNum = r + 1;
@@ -28,7 +29,8 @@ export class MatchPuzzle extends BasePuzzleLock {
                     name: `col${c}_fact${r}`,
                     label: enigmaLocalize("ENIGMA.MatchPuzzle.FactLabel", { charNum, factNum }),
                     type: "text",
-                    value: enigmaLocalize("ENIGMA.MatchPuzzle.DefaultFact", { charNum, factNum })
+                    value: enigmaLocalize("ENIGMA.MatchPuzzle.DefaultFact", { charNum, factNum }),
+                    showIf: [{ count: "colCount", index: c }, { count: "rowCount", index: r }]
                 });
             }
         }

@@ -83,6 +83,30 @@ export class EnigmaConfig extends FormApplication {
             return out;
         });
 
+        // ---- Показываем только нужные поля ----
+        // showIf у поля: { count: "slotCount", index: 2 } — поле есть, только если слотов больше двух;
+        //                { flag: "useImages" } — только при включённой галочке;
+        //                { field: "mode", equals: ["a", "b"] } — только при нужном значении списка.
+        // Можно передать массив условий — тогда должны выполняться все.
+        const valueOf = (name) => {
+            const found = inputs.find(x => x.name === name);
+            return found ? (found.type === "checkbox" ? found.checked : found.value) : config[name];
+        };
+        const isOn = (v) => v === true || v === 1 || v === "1" || v === "true" || v === "on";
+        const check = (c) => {
+            if (c.count) return c.index < Number(valueOf(c.count) ?? 0);
+            if (c.flag) return isOn(valueOf(c.flag));
+            if (c.field) return [].concat(c.equals).map(String).includes(String(valueOf(c.field)));
+            return true;
+        };
+        const controllers = new Set(inputs.flatMap(i => [].concat(i.showIf || []).map(c => c.count || c.flag || c.field)));
+        inputs.forEach(i => { if (controllers.has(i.name)) i.rerender = true; });
+        const visible = inputs.filter(i => [].concat(i.showIf || []).every(check));
+
+        // Картинки и звуки оформления прячем в сворачиваемый блок — они нужны не всегда.
+        const lookInputs = visible.filter(i => i.look);
+        inputs = visible.filter(i => !i.look);
+
         const puzzleTypes = PUZZLE_TYPES.map(t => ({
             value: t,
             label: enigmaLocalize(`ENIGMA.Types.${t}`),
@@ -99,10 +123,11 @@ export class EnigmaConfig extends FormApplication {
             successTile: enigmaLocalize("ENIGMA.ConfigSuccessTile"),
             successTilePlaceholder: enigmaLocalize("ENIGMA.ConfigSuccessTilePlaceholder"),
             puzzleSection: enigmaLocalize("ENIGMA.ConfigPuzzleSection"),
+            lookSection: enigmaLocalize("ENIGMA.ConfigLookSection"),
             save: enigmaLocalize("ENIGMA.ConfigSave")
         };
 
-        return { config, inputs, puzzleTypes, labels };
+        return { config, inputs, lookInputs, lookOpen: !!this._lookOpen, puzzleTypes, labels };
     }
 
     activateListeners(html) {
@@ -132,6 +157,8 @@ export class EnigmaConfig extends FormApplication {
             await this.document.setFlag(MODULE_ID, "config", config);
             this.render(true);
         });
+
+        html.find("details.enigma-look").on("toggle", (ev) => { this._lookOpen = ev.currentTarget.open; });
 
         // Поля с rerender: после изменения сохраняем форму и перестраиваем её
         // (так появляются поля, которые зависят от введённого значения).

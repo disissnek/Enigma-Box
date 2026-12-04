@@ -51,8 +51,8 @@ export class RunePlatesPuzzle extends BasePuzzleLock {
                 ]
             },
             { name: "showMoves", label: "ENIGMA.RunePlatesPuzzle.ShowMoves", type: "checkbox", value: true },
-            { name: "plateSound", label: "ENIGMA.RunePlatesPuzzle.Sound", type: "audiopicker", value: "modules/enigma-box/sounds/stoneslide02.wav" },
-            { name: "bgImg", label: "ENIGMA.RunePlatesPuzzle.BgImg", type: "filepicker", value: "" },
+            { name: "plateSound", label: "ENIGMA.RunePlatesPuzzle.Sound", type: "audiopicker", value: "modules/enigma-box/sounds/stoneslide02.wav", look: true },
+            { name: "bgImg", label: "ENIGMA.RunePlatesPuzzle.BgImg", type: "filepicker", value: "", look: true },
             { name: "useImages", label: "ENIGMA.RunePlatesPuzzle.UseImages", type: "checkbox", value: false, rerender: true, hint: "ENIGMA.RunePlatesPuzzle.UseImagesHint" }
         ];
         if (BasePuzzleLock.toBool(config?.useImages)) {

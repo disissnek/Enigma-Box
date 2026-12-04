@@ -10,7 +10,7 @@ export class LeverPuzzle extends BasePuzzleLock {
         const inputs = [
             { name: "leverCount", label: enigmaLocalize("ENIGMA.LeverPuzzle.LeverCount"), type: "number", value: 4, min: 2, max: 6 },
             { name: "positions", label: enigmaLocalize("ENIGMA.LeverPuzzle.Positions"), type: "number", value: 3, min: 2, max: 5 },
-            { name: "handleImg", label: enigmaLocalize("ENIGMA.LeverPuzzle.HandleImg"), type: "filepicker", value: "modules/enigma-box/img/richag.svg" }
+            { name: "handleImg", label: enigmaLocalize("ENIGMA.LeverPuzzle.HandleImg"), type: "filepicker", value: "modules/enigma-box/img/richag.svg", look: true }
         ];
         for (let i = 0; i < 6; i++) {
             inputs.push({
@@ -19,7 +19,8 @@ export class LeverPuzzle extends BasePuzzleLock {
                 type: "number",
                 value: 0,
                 min: 0,
-                max: 4
+                max: 4,
+                showIf: { count: "leverCount", index: i }
             });
         }
         return { inputs };

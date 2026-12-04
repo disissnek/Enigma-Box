@@ -9,7 +9,7 @@ export class TextPasswordPuzzle extends BasePuzzleLock {
     static get formConfiguration() {
         return {
             inputs: [
-                { name: "panelBg", label: enigmaLocalize("ENIGMA.TextPasswordPuzzle.PanelBg"), type: "filepicker", value: "modules/enigma-box/img/panel.jpg" },
+                { name: "panelBg", label: enigmaLocalize("ENIGMA.TextPasswordPuzzle.PanelBg"), type: "filepicker", value: "modules/enigma-box/img/panel.jpg", look: true },
                 { name: "secretPassword", label: enigmaLocalize("ENIGMA.TextPasswordPuzzle.SecretPassword"), type: "text", value: "ТАЙНА" },
                 { name: "caseSensitive", label: enigmaLocalize("ENIGMA.TextPasswordPuzzle.CaseSensitive"), type: "number", value: 0, min: 0, max: 1 },
                 { name: "passPlaceholder", label: enigmaLocalize("ENIGMA.TextPasswordPuzzle.PassPlaceholder"), type: "text", value: enigmaLocalize("ENIGMA.TextPasswordPuzzle.DefaultPlaceholder") }

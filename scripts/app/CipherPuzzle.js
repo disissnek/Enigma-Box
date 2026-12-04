@@ -43,8 +43,8 @@ export class CipherPuzzle extends BasePuzzleLock {
         const text = String(config?.targetText ?? enigmaLocalize("ENIGMA.CipherPuzzle.DefaultText"));
         const inputs = [
             { name: "targetText", label: "ENIGMA.CipherPuzzle.TargetText", type: "text", value: enigmaLocalize("ENIGMA.CipherPuzzle.DefaultText"), rerender: true, hint: "ENIGMA.CipherPuzzle.TextHint" },
-            { name: "paperImg", label: "ENIGMA.CipherPuzzle.PaperImg", type: "filepicker", value: "" },
-            { name: "glyphSize", label: "ENIGMA.CipherPuzzle.GlyphSize", type: "number", value: 40, min: 20, max: 120 }
+            { name: "paperImg", label: "ENIGMA.CipherPuzzle.PaperImg", type: "filepicker", value: "", look: true },
+            { name: "glyphSize", label: "ENIGMA.CipherPuzzle.GlyphSize", type: "number", value: 40, min: 20, max: 120, look: true }
         ];
         for (const letter of CipherPuzzle.lettersOf(text)) {
             inputs.push({

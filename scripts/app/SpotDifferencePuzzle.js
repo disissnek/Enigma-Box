@@ -52,8 +52,8 @@ export class SpotDifferencePuzzle extends BasePuzzleLock {
                     ]
                 },
                 { name: "imageA", label: "ENIGMA.SpotDifferencePuzzle.ImageA", type: "filepicker", value: DEFAULT_A },
-                { name: "imageB", label: "ENIGMA.SpotDifferencePuzzle.ImageB", type: "filepicker", value: DEFAULT_B },
-                { name: "items", label: "ENIGMA.SpotDifferencePuzzle.Items", type: "textarea", rows: 4, value: "", hint: "ENIGMA.SpotDifferencePuzzle.ItemsHint" },
+                { name: "imageB", label: "ENIGMA.SpotDifferencePuzzle.ImageB", type: "filepicker", value: DEFAULT_B, showIf: { field: "mode", equals: "differences" } },
+                { name: "items", label: "ENIGMA.SpotDifferencePuzzle.Items", type: "textarea", rows: 4, value: "", hint: "ENIGMA.SpotDifferencePuzzle.ItemsHint", showIf: { field: "mode", equals: "hidden" } },
                 { name: "maxMistakes", label: "ENIGMA.SpotDifferencePuzzle.MaxMistakes", type: "number", value: 0, min: 0, max: 50 }
             ]
         };

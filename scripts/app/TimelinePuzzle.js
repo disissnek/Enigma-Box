@@ -13,14 +13,14 @@ export class TimelinePuzzle extends BasePuzzleLock {
     static get formConfiguration() {
         const inputs = [
             { name: "bookCount", label: enigmaLocalize("ENIGMA.TimelinePuzzle.BookCount"), type: "number", value: 6, min: 2, max: 12 },
-            { name: "bgBack", label: enigmaLocalize("ENIGMA.TimelinePuzzle.BgBack"), type: "filepicker", value: "modules/enigma-box/img/bookback.jpg" },
-            { name: "bgTopBot", label: enigmaLocalize("ENIGMA.TimelinePuzzle.BgTopBot"), type: "filepicker", value: "modules/enigma-box/img/booktopbot.jpg" },
-            { name: "bgSides", label: enigmaLocalize("ENIGMA.TimelinePuzzle.BgSides"), type: "filepicker", value: "modules/enigma-box/img/bookleftright.jpg" }
+            { name: "bgBack", label: enigmaLocalize("ENIGMA.TimelinePuzzle.BgBack"), type: "filepicker", value: "modules/enigma-box/img/bookback.jpg", look: true },
+            { name: "bgTopBot", label: enigmaLocalize("ENIGMA.TimelinePuzzle.BgTopBot"), type: "filepicker", value: "modules/enigma-box/img/booktopbot.jpg", look: true },
+            { name: "bgSides", label: enigmaLocalize("ENIGMA.TimelinePuzzle.BgSides"), type: "filepicker", value: "modules/enigma-box/img/bookleftright.jpg", look: true }
         ];
         for (let i = 0; i < 12; i++) {
             const num = i + 1;
-            inputs.push({ name: `bookTex${i}`, label: enigmaLocalize("ENIGMA.TimelinePuzzle.BookTex", { num }), type: "filepicker", value: `modules/enigma-box/img/book${(i % 6) + 1}.png` });
-            inputs.push({ name: `book${i}`, label: enigmaLocalize("ENIGMA.TimelinePuzzle.BookText", { num }), type: "text", value: enigmaLocalize("ENIGMA.TimelinePuzzle.DefaultBook", { num }) });
+            inputs.push({ name: `bookTex${i}`, label: enigmaLocalize("ENIGMA.TimelinePuzzle.BookTex", { num }), type: "filepicker", value: `modules/enigma-box/img/book${(i % 6) + 1}.png`, look: true, showIf: { count: "bookCount", index: i } });
+            inputs.push({ name: `book${i}`, label: enigmaLocalize("ENIGMA.TimelinePuzzle.BookText", { num }), type: "text", value: enigmaLocalize("ENIGMA.TimelinePuzzle.DefaultBook", { num }), showIf: { count: "bookCount", index: i } });
         }
         return { inputs };
     }

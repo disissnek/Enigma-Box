@@ -30,8 +30,8 @@ export class LockpickPuzzle extends BasePuzzleLock {
                 { name: "pinCount", label: "ENIGMA.LockpickPuzzle.PinCount", type: "number", value: 5, min: 3, max: 7 },
                 { name: "freePins", label: "ENIGMA.LockpickPuzzle.FreePins", type: "number", value: 1, min: 0, max: 6, hint: "ENIGMA.LockpickPuzzle.FreeHint" },
                 { name: "showFree", label: "ENIGMA.LockpickPuzzle.ShowFree", type: "checkbox", value: true },
-                { name: "pinSound", label: "ENIGMA.LockpickPuzzle.Sound", type: "audiopicker", value: "modules/enigma-box/sounds/metal_move01.wav" },
-                { name: "bgImg", label: "ENIGMA.LockpickPuzzle.BgImg", type: "filepicker", value: "modules/enigma-box/img/cilindrifon.png" }
+                { name: "pinSound", label: "ENIGMA.LockpickPuzzle.Sound", type: "audiopicker", value: "modules/enigma-box/sounds/metal_move01.wav", look: true },
+                { name: "bgImg", label: "ENIGMA.LockpickPuzzle.BgImg", type: "filepicker", value: "modules/enigma-box/img/cilindrifon.png", look: true }
             ]
         };
     }
