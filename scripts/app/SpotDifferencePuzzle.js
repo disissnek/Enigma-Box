@@ -36,7 +36,9 @@ export class SpotDifferencePuzzle extends BasePuzzleLock {
     }
 
     static get defaultOptions() {
-        return foundry.utils.mergeObject(super.defaultOptions, { width: 760 });
+        // Картинки должны быть крупными: окно почти во всю ширину экрана, и его можно тянуть за угол.
+        const w = Math.round(Math.min(1500, Math.max(760, window.innerWidth * 0.86)));
+        return foundry.utils.mergeObject(super.defaultOptions, { width: w, height: "auto", resizable: true });
     }
 
     static get formConfiguration() {

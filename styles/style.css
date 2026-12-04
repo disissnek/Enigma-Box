@@ -631,7 +631,7 @@
    23. ПОРТРЕТЫ С ИЗЪЯНОМ (Spot the Difference)
 ========================================== */
 .spot-noimage { padding: 30px; font-style: italic; opacity: 0.7; }
-.spot-images { display: flex; gap: 12px; justify-content: center; }
+.spot-images { display: flex; gap: 12px; justify-content: center; align-items: flex-start; }
 .spot-image { position: relative; flex: 1 1 0; max-width: 100%; line-height: 0; cursor: crosshair; user-select: none; border: 6px solid #5c4a30; border-radius: 4px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5), inset 0 0 0 2px #c9a24e; background: #2a2622; }
 .spot-images.editing .spot-image { cursor: copy; outline: 2px dashed #d4a94a; }
 .spot-image img { width: 100%; height: auto; border: none; display: block; pointer-events: none; }
