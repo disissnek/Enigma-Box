@@ -130,6 +130,14 @@ def journal(lang):
     return {"name": t["guide"], "pages": pages}
 
 
+def stamp(data):
+    """Отпечаток содержимого: если текст руководства поменялся, компендиум в Foundry пересоберётся сам."""
+    import hashlib
+    h = hashlib.sha1(json.dumps(data, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:12]
+    data["flags"] = {"enigma-box": {"guideVersion": h}}
+    return data
+
+
 # ---------------------------------------------------------------- README
 README_TEXT = {
     "en": {
@@ -205,7 +213,7 @@ def main():
         with open(os.path.join(ROOT, "docs", f"GUIDE.{lang}.md"), "w", encoding="utf-8") as f:
             f.write(guide_md(lang))
         with open(os.path.join(ROOT, "guide", f"guide.{lang}.json"), "w", encoding="utf-8") as f:
-            json.dump(journal(lang), f, ensure_ascii=False, indent=1)
+            json.dump(stamp(journal(lang)), f, ensure_ascii=False, indent=1)
     with open(os.path.join(ROOT, "README.md"), "w", encoding="utf-8") as f:
         f.write(readme("en"))
     with open(os.path.join(ROOT, "README.ru.md"), "w", encoding="utf-8") as f:

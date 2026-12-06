@@ -417,5 +417,10 @@
     "content": "<p><em>Animation coming soon.</em></p><p><strong>What it is.</strong> Axles, a driver gear with a crank and a target gear with an arrow.</p><p><strong>How to play.</strong> Drag gears from the tray onto axles; right-click removes one. Meshed gears spin; overlapping gears jam the mechanism.</p><p><strong>Setup:</strong></p><ul><li>Difficulty (chain length, decoy axles and gears).</li><li>Phase mode: coloured gears that must be placed in a secret order (the GM sets the colour order).</li></ul><blockquote><p>💡 <strong>Tip:</strong> Hide the phase order in an engineer's book.</p></blockquote>"
    }
   }
- ]
+ ],
+ "flags": {
+  "enigma-box": {
+   "guideVersion": "2d4638eb1d5c"
+  }
+ }
 }
