@@ -1,4 +1,5 @@
 import { PUZZLE_REGISTRY } from "./registry.js";
+import { buildGuide } from "./guide.js";
 
 const MODULE_ID = "enigma-box";
 
@@ -206,7 +207,10 @@ Hooks.once("ready", async () => {
     await loadLocaleDictionary(selectedLang);
 
     const module = game.modules.get(MODULE_ID);
-    if (module) module.api = { open: openPuzzle, localize: enigmaLocalize };
+    if (module) module.api = { open: openPuzzle, localize: enigmaLocalize, buildGuide };
+
+    // Если компендиум с руководством пуст — заполняем его (нужно только при разработке модуля).
+    if (game.user.isGM && game.users.activeGM?.id === game.user.id) buildGuide();
 
     if (game.MonksActiveTiles) {
         if (!game.MonksActiveTiles.triggerActions["enigmabox.openpuzzle"]) {
