@@ -167,7 +167,7 @@
    },
    "text": {
     "format": 1,
-    "content": "<p><em>Animation coming soon.</em></p><p><strong>What it is.</strong> Buttons, each with its own sound.</p><p><strong>How to play.</strong> Players listen to a melody and repeat it by pressing the buttons in order.</p><p><strong>Setup:</strong></p><ul><li>Number of buttons (2–6).</li><li>Sequence (button numbers, comma-separated).</li><li>Each button's sound.</li></ul>"
+    "content": "<p style=\"text-align:center\"><video src=\"modules/enigma-box/docs/media/music-puzzle.mp4\" controls style=\"max-width:100%\"></video></p><p><strong>What it is.</strong> Buttons, each with its own sound.</p><p><strong>How to play.</strong> Players listen to a melody and repeat it by pressing the buttons in order.</p><p><strong>Setup:</strong></p><ul><li>Number of buttons (2–6).</li><li>Sequence (button numbers, comma-separated).</li><li>Each button's sound.</li></ul>"
    }
   },
   {

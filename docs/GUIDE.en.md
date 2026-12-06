@@ -204,7 +204,9 @@ MATT opens the puzzle and **pauses the script**. The remaining actions run only 
 
 ### 7. Musical Sequence
 
-*Animation coming soon.*
+<img src="media/music-puzzle.webp" width="420" alt="Musical Sequence">
+
+[🔊 Watch the video with sound](media/music-puzzle.mp4)
 
 **What it is.** Buttons, each with its own sound.
 
