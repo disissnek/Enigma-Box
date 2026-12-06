@@ -28,6 +28,18 @@
       "path": "lang/ru.json"
     }
   ],
+  "packs": [
+    {
+      "name": "enigma-guide",
+      "label": "Enigma Box — Guide / Руководство",
+      "path": "packs/enigma-guide",
+      "type": "JournalEntry",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    }
+  ],
   "relationships": {
     "requires": [
       {

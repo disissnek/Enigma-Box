@@ -1,172 +1,66 @@
-[🇷🇺 Читать на русском (Russian)](#-enigma-box--интерактивные-головоломки-для-foundry-vtt-ru) | [🇬🇧 Read in English](#-enigma-box--interactive-puzzles-for-foundry-vtt-en)
+[🇷🇺 Читать на русском](README.ru.md)
 
-<a id="en"></a>
-# 🧩 Enigma Box | Interactive Puzzles for Foundry VTT (EN)
+# 🧩 Enigma Box | Interactive Puzzles for Foundry VTT
 
-**Enigma Box** is a module that adds a system of customizable, visual interactive puzzles to Foundry VTT. It allows you to lock Doors (Walls), Chests (Tokens), and interactive objects (Tiles), turning a simple lockpicking dice roll into an engaging visual challenge for your players.
+**Enigma Box** turns a lock-picking roll into a real puzzle. Players open a window with a mechanism — a lock, a fresco, scales, an alchemist's cauldron — and solve it together.
 
-## ✨ Features
+- **26 puzzle types** — from combination locks and levers to alchemy, star maps, tangrams and gears.
+- **Doors, loot and tiles** — a puzzle can guard a door, a chest or any tile.
+- **Works out of the box** — every puzzle ships with a playable example.
+- **Fully customizable** — your own images, texts, answers and difficulty.
+- **Shared progress** — all players see the same state; it survives closing the window.
+- **English and Russian**, switchable independently of Foundry's language.
 
-* **26 unique puzzle types:** From classic combination locks and levers to musical sequences and light mirrors.
-* **Deep customization:** Upload your own background images, textures, and sounds.
-* **Monk's Active Tile Triggers (MATT) Integration:** Full support for multi-step quests and "smart pause" triggers.
-* **Localization:** Built-in support for English and Russian languages (with the ability to force the module language independently of the system language).
+## Installation
 
-## 🛠 Installation
+Paste this manifest URL into **Add-on Modules → Install Module**:
 
-1. Open Foundry VTT and go to the **Add-on Modules** tab.
-2. Click **Install Module**.
-3. Paste the manifest URL `https://github.com/disissnek/Enigma-Box/releases/latest/download/module.json` into the "Manifest URL" field and click Install.
+```
+https://github.com/disissnek/Enigma-Box/releases/latest/download/module.json
+```
 
-**Required Dependencies:**
-* [libWrapper](https://foundryvtt.com/packages/lib-wrapper) (Required for intercepting clicks on doors and chests).
+Requires [libWrapper](https://foundryvtt.com/packages/lib-wrapper). Recommended: [Monk's Active Tile Triggers](https://foundryvtt.com/packages/monks-active-tiles).
 
-**Recommended Modules:**
-* [Monk's Active Tile Triggers](https://foundryvtt.com/packages/monks-active-tiles) (For creating complex quests and traps).
+## Where puzzles activate
 
-## 🧩 Available Puzzles
+A puzzle can sit on a door, a token or a tile. Here is where to find its settings in each case.
 
-The module includes 26 fully customizable mechanics:
+<table><tr>
+<td align="center" valign="top" width="33%"><img src="docs/media/setup-door.webp" width="260" alt="🚪 Door"><br><b>🚪 Door</b><br><sub>Double-click a locked door → <b>Enigma Box</b> button in the window header. A player clicks the door and gets the puzzle; once it's solved, the door opens.</sub></td>
+<td align="center" valign="top" width="33%"><img src="docs/media/chest-token.webp" width="260" alt="💰 Token: chest, loot, altar"><br><b>💰 Token: chest, loot, altar</b><br><sub>Right-click the token → <b>Enigma Box</b> icon in the HUD. Players open the puzzle by double-clicking the token.</sub></td>
+<td align="center" valign="top" width="33%"><img src="docs/media/setup-tile-matt.webp" width="260" alt="🧱 Tile (MATT)"><br><b>🧱 Tile (MATT)</b><br><sub>Right-click the tile → <b>Enigma Box</b>, then add the <i>Run puzzle</i> action in MATT. The rest of the script runs after the solve.</sub></td>
+</tr></table>
 
- 1. **Item Slots:** Requires placing correct items from the inventory.
- 2. **Fresco (Rotating Rings):** A classic puzzle with rotating discs.
- 3. **Statue Rotator:** Turn the figures to face the correct directions.
- 4. **Antique Clock:** Set the correct time on the dial.
- 5. **Lever Panel:** Find the correct combination of lever positions.
- 6. **Fact Matching:** Distribute text plaques under the correct portraits.
- 7. **Musical Sequence:** Repeat a played melody using buttons.
- 8. **Cryptex Lock:** A vertical combination drum lock with symbols or letters.
- 9. **Bookshelf Timeline:** Arrange books on a shelf in the correct order.
-10. **Numeric Keypad:** A classic dial with buttons.
-11. **Password Panel:** A text input field with case sensitivity support.
-12. **Light Mirrors:** Place mirrors on a grid to guide a beam from source to receiver.
-13. **Pipes:** Rotate pipes to lead water from the valve to the drain without a single leak (three difficulty levels, a new field every time).
-14. **Mosaic / Shards / Torn Note:** Reassemble a broken picture from realistic glass, stone or torn-paper pieces by dragging them into place.
-15. **Lockpicking:** Raise spring-loaded pins of different lengths to the shear line; regular pins push their neighbours.
-16. **Cipher:** Decode a phrase where every letter is replaced by a symbol or a custom image.
-17. **Scales:** Balance the scales using all the weights — the markings on them don't always tell the truth.
-18. **Alchemy:** Brew a potion in a cauldron by following a recipe: reagents, order, grinding, stirring and heating.
-19. **Star Map:** Find a constellation among false stars and connect it with lines (built-in or custom constellations).
-20. **Logic Grid:** Place people and items by a list of clues — a classic detective deduction puzzle.
-21. **Music Box:** Set pins on a drum so it plays a melody the players heard elsewhere.
-22. **Flawed Portraits:** Spot the differences between two pictures or find hidden objects (the GM marks zones right in the window).
-23. **Rune Plates:** Each plate toggles its neighbours — light every rune (custom images supported).
-24. **Sliding Tiles:** The classic 15-puzzle with any picture.
-25. **Tangram:** Build a silhouette from seven pieces; any valid arrangement counts, and the GM can record custom figures.
-26. **Gears:** Place gears on axles so the driver turns the target; optional phase mode with coloured gears in a secret order.
+Every puzzle also has a window title, a flavour description and a target tile that fires after the solve.
 
-## ⚙️ Core Mechanics and Setup
+### Module language
 
-### How to set up a puzzle
+<img src="docs/media/settings-language.webp" width="420" alt="Module language">
 
-1. Right-click the desired Token, Tile, or Door (Wall) on the scene.
-2. A golden **"Enigma Box" puzzle icon** will appear in the HUD menu or in the header of the object's settings window.
-3. Click the icon, check the **"Enable puzzle"** box, choose a type from the list, and configure the answers, backgrounds, and texts.
+**Game Settings → Enigma Box → Enigma Box Language.** By default the module follows Foundry's language; you can force Russian or English separately — puzzle windows, settings, MATT actions and the built-in examples all switch.
 
-### GM Presence
+## Puzzles
 
-Due to Foundry VTT core security restrictions, players cannot independently change the state of locked doors or walls. The module works via hidden sockets: a player solves the puzzle, sends a signal to the GM, and the GM's client physically opens the door. **If the GM is offline, progress is saved**, but the door itself will only open when the GM logs into the game.
+<table>
+<tr><td align="center" valign="top" width="50%"><img src="docs/media/item-lock.webp" width="320" alt="Item Slots"><br><b>1. Item Slots</b><br><sub>The lock opens when the right items are placed in its slots.</sub><br><sub><i>You can change: number of slots, required items</i></sub></td><td align="center" valign="top" width="50%"><img src="docs/media/image-wheel.webp" width="320" alt="Fresco (Rotating Rings)"><br><b>2. Fresco (Rotating Rings)</b><br><sub>An image cut into concentric rings, each turned a different way.</sub><br><sub><i>You can change: image, rings, steps, upright</i></sub></td></tr>
+<tr><td align="center" valign="top" width="50%"><img src="docs/media/statues.webp" width="320" alt="Statues"><br><b>3. Statues</b><br><sub>Several statues must be turned to face the right directions.</sub><br><sub><i>You can change: statues, correct facing, custom statues</i></sub></td><td align="center" valign="top" width="50%"><img src="docs/media/clock.webp" width="320" alt="Antique Clock"><br><b>4. Antique Clock</b><br><sub>Set the clock to the right time.</sub><br><sub><i>You can change: correct time, dial and hands</i></sub></td></tr>
+<tr><td align="center" valign="top" width="50%"><img src="docs/media/levers.webp" width="320" alt="Lever Panel"><br><b>5. Lever Panel</b><br><sub>A panel of levers, each with several positions.</sub><br><sub><i>You can change: levers, positions, solution</i></sub></td><td align="center" valign="top" width="50%"><img src="docs/media/match.webp" width="320" alt="Fact Matching"><br><b>6. Fact Matching</b><br><sub>Character portraits and plaques with facts about them.</sub><br><sub><i>You can change: characters, portraits, facts</i></sub></td></tr>
+<tr><td align="center" valign="top" width="50%"><img src="docs/media/music-puzzle.webp" width="320" alt="Musical Sequence"><br><a href="docs/media/music-puzzle.mp4">🔊 with sound</a><br><b>7. Musical Sequence</b><br><sub>Buttons, each with its own sound.</sub><br><sub><i>You can change: buttons, sequence, sounds</i></sub></td><td align="center" valign="top" width="50%"><img src="docs/media/cryptex.webp" width="320" alt="Cryptex"><br><b>8. Cryptex</b><br><sub>A combination lock of rotating cylinders.</sub><br><sub><i>You can change: cylinders, values, answer</i></sub></td></tr>
+<tr><td align="center" valign="top" width="50%"><img src="docs/media/timeline.webp" width="320" alt="Bookshelf Timeline"><br><b>9. Bookshelf Timeline</b><br><sub>Books must be arranged in the right order.</sub><br><sub><i>You can change: books, spine texts, covers</i></sub></td><td align="center" valign="top" width="50%"><img src="docs/media/keypad.webp" width="320" alt="Numeric Keypad"><br><b>10. Numeric Keypad</b><br><sub>A button panel with a display.</sub><br><sub><i>You can change: code, icons instead of digits</i></sub></td></tr>
+<tr><td align="center" valign="top" width="50%"><img src="docs/media/text-password.webp" width="320" alt="Password Panel"><br><b>11. Password Panel</b><br><sub>A field for a password word.</sub><br><sub><i>You can change: password, case, placeholder</i></sub></td><td align="center" valign="top" width="50%"><img src="docs/media/mirrors.webp" width="320" alt="Light Mirrors"><br><b>12. Light Mirrors</b><br><sub>A 5×5 field with mirrors, a light source and a crystal receiver.</sub><br><sub><i>You can change: source, receiver, mirror layout</i></sub></td></tr>
+<tr><td align="center" valign="top" width="50%"><img src="docs/media/pipe-puzzle.webp" width="320" alt="Pipes"><br><b>13. Pipes</b><br><sub>A field of pipes between a valve and a drain.</sub><br><sub><i>You can change: difficulty (new field every time)</i></sub></td><td align="center" valign="top" width="50%"><img src="docs/media/mosaic-note.webp" width="320" alt="Mosaic / Shards / Torn Note"><br><b>14. Mosaic / Shards / Torn Note</b><br><sub>A broken picture: glass, stone, paper or even squares.</sub><br><sub><i>You can change: image, shard material, size, rotation</i></sub></td></tr>
+<tr><td align="center" valign="top" width="50%"><img src="docs/media/lockpick-puzzle.webp" width="320" alt="Lockpicking"><br><b>15. Lockpicking</b><br><sub>Spring-loaded pins of different lengths.</sub><br><sub><i>You can change: pins, free pins</i></sub></td><td align="center" valign="top" width="50%"><img src="docs/media/cipher-puzzle.webp" width="320" alt="Cipher"><br><b>16. Cipher</b><br><sub>A phrase where every letter is replaced by a symbol or an image.</sub><br><sub><i>You can change: phrase, a symbol or image per letter</i></sub></td></tr>
+<tr><td align="center" valign="top" width="50%"><img src="docs/media/scale-puzzle.webp" width="320" alt="Scales"><br><b>17. Scales</b><br><sub>Scales and a set of weights. The markings on the weights don't always tell the truth.</sub><br><sub><i>You can change: mode, target weight, weights</i></sub></td><td align="center" valign="top" width="50%"><img src="docs/media/alchemy-puzzle.webp" width="320" alt="Alchemy"><br><b>18. Alchemy</b><br><sub>A cauldron and a shelf of reagents.</sub><br><sub><i>You can change: reagents, recipe, order, result</i></sub></td></tr>
+<tr><td align="center" valign="top" width="50%"><img src="docs/media/star-map.webp" width="320" alt="Star Map"><br><b>19. Star Map</b><br><sub>A night sky with a constellation hidden among false stars.</sub><br><sub><i>You can change: constellation (6 built-in or custom), difficulty, sketch</i></sub></td><td align="center" valign="top" width="50%"><img src="docs/media/logic-grid.webp" width="320" alt="Logic Grid"><br><b>20. Logic Grid</b><br><sub>A table of places and categories plus a sheet of clues.</sub><br><sub><i>You can change: places, categories, clues</i></sub></td></tr>
+<tr><td align="center" valign="top" width="50%"><img src="docs/media/music-box.webp" width="320" alt="Music Box"><br><a href="docs/media/music-box.mp4">🔊 with sound</a><br><b>21. Music Box</b><br><sub>A brass drum with pins and a comb of notes.</sub><br><sub><i>You can change: melody, scale, tempo, note labels</i></sub></td><td align="center" valign="top" width="50%"><img src="docs/media/spot-difference.webp" width="320" alt="Flawed Portraits"><br><b>22. Flawed Portraits</b><br><sub>Spot the differences between two pictures or find objects in one.</sub><br><sub><i>You can change: mode, own images, zones, miss limit</i></sub></td></tr>
+<tr><td align="center" valign="top" width="50%"><img src="docs/media/rune-plates.webp" width="320" alt="Rune Plates"><br><b>23. Rune Plates</b><br><sub>Plates with runes; each toggles itself and its neighbours.</sub><br><sub><i>You can change: size, toggle rule, custom runes</i></sub></td><td align="center" valign="top" width="50%"><img src="docs/media/sliding-tiles.webp" width="320" alt="Sliding Tiles"><br><b>24. Sliding Tiles</b><br><sub>The classic 15-puzzle with a picture.</sub><br><sub><i>You can change: image, size, numbers, reference</i></sub></td></tr>
+<tr><td align="center" valign="top" width="50%"><img src="docs/media/tangram.webp" width="320" alt="Tangram"><br><b>25. Tangram</b><br><sub>A silhouette to be built from seven pieces.</sub><br><sub><i>You can change: figure (custom right in the window), caption, outlines</i></sub></td><td align="center" valign="top" width="50%"><img src="docs/media/gears.webp" width="320" alt="Gears"><br><b>26. Gears</b><br><sub>Axles, a driver gear with a crank and a target gear with an arrow.</sub><br><sub><i>You can change: difficulty, phase mode with colour order</i></sub></td></tr>
+</table>
 
-### GM Mode (Bypass)
+## 📖 Full guide
 
-Foundry does not force the GM to solve their own puzzles. The GM can freely open doors and interact with objects as usual. If you want to bypass the puzzle trigger and open the chest settings, simply hold the **ALT** key while clicking.
-
-## 🔗 MATT (Monk's Active Tile Triggers) Integration
-
-Enigma Box works seamlessly with MATT:
-
-* **Puzzle as a MATT action:** In the list of MATT tile actions (Triggers tab), there is a dedicated **"Enigma Box"** category with the **"Run Puzzle"** action.
-* **Smart Pause:** Place this action first in the list of triggers. When a player steps on the tile, MATT will open the puzzle and **pause the script execution**. Only after a successful solve will MATT continue and execute the subsequent actions (teleport, give item, etc.).
-* **Remote Activation:** In the puzzle settings itself, there is a *"Target tile ID"* field. Link the ID of another tile on the scene there, and upon success, it will trigger automatically (e.g., solving a puzzle on a pedestal opens a secret wall in another room).
-
-## 🤝 Feedback and Bug Reports
-
-If you encounter a bug or have ideas for new puzzles, please open an Issue in this repository!
-
-*Made with love for the Foundry VTT community.*
+Every puzzle, every setting, MATT and tips: **[docs/GUIDE.en.md](docs/GUIDE.en.md)**. The same guide is available inside Foundry as the **Enigma Box — Guide / Руководство** compendium.
 
 ---
 
-<a id="ru"></a>
-# 🧩 Enigma Box | Интерактивные головоломки для Foundry VTT (RU)
-
-**Enigma Box** — это модуль, который добавляет в Foundry VTT систему настраиваемых визуальных интерактивных загадок. С его помощью вы можете заблокировать Двери (Стены), Сундуки (Токены) и интерактивные объекты (Тайлы), превращая обычный бросок кубиков на взлом в увлекательное визуальное испытание для ваших игроков.
-
-## ✨ Особенности
-
-* **26 видов уникальных головоломок:** от классических кодовых замков и рычагов до музыкальных секвенций и световых зеркал.
-* **Глубокая кастомизация:** загружайте собственные фоновые изображения, текстуры и звуки.
-* **Интеграция с Monk's Active Tile Triggers (MATT):** полная поддержка многоступенчатых квестов и триггеров с "умной паузой".
-* **Локализация:** Встроенная поддержка русского и английского языков (с возможностью принудительного переключения языка модуля независимо от языка системы).
-
-## 🛠 Установка
-
-1. Откройте Foundry VTT и перейдите на вкладку **Add-on Modules**.
-2. Нажмите **Install Module**.
-3. Вставьте ссылку на манифест `https://github.com/disissnek/Enigma-Box/releases/latest/download/module.json` в поле "Manifest URL" и нажмите Install.
-
-**Обязательные зависимости:**
-* [libWrapper](https://foundryvtt.com/packages/lib-wrapper) (Без него не будет работать перехват кликов по дверям и сундукам).
-
-**Рекомендуемые модули:**
-* [Monk's Active Tile Triggers](https://foundryvtt.com/packages/monks-active-tiles) (Для создания сложных квестов и ловушек).
-
-## 🧩 Доступные загадки
-
-Модуль включает 26 полностью настраиваемых механик:
-
- 1. **Слоты для предметов:** требует поместить правильные предметы из инвентаря.
- 2. **Фреска (Вращение колец):** классическая загадка с вращающимися дисками.
- 3. **Вращение статуй:** поверните фигуры в правильном направлении.
- 4. **Старинные часы:** выставьте правильное время на циферблате.
- 5. **Панель с рычагами:** подберите правильную комбинацию положений рычагов.
- 6. **Сопоставление фактов:** распределите текстовые таблички под правильными портретами.
- 7. **Музыкальная секвенция:** повторите сыгранную мелодию на кнопках.
- 8. **Кодовый криптекс:** вертикальный барабанный замок с символами или буквами.
- 9. **Таймлайн (Книги):** расставьте книги на полке в правильном порядке.
-10. **Кодовая панель:** классический циферблат с кнопками.
-11. **Пароль:** текстовое поле ввода с поддержкой регистра.
-12. **Световые зеркала:** расставьте зеркала на сетке, чтобы провести луч от источника к приемнику.
-13. **Трубы:** поворачивайте трубы, чтобы вода дошла от вентиля до слива и нигде не протекала (три уровня сложности, каждый раз новое поле).
-14. **Мозаика / осколки / рваная записка:** соберите разбитую картинку из реалистичных осколков стекла, камня или клочков бумаги, перетаскивая их на место.
-15. **Взлом замка:** выведите подпружиненные штифты разной длины на линию среза; обычные штифты толкают соседей.
-16. **Дешифровка:** разгадайте фразу, где каждая буква заменена символом или своей картинкой.
-17. **Весы:** уравновесьте весы, использовав все гири — надписи на них не всегда говорят правду.
-18. **Алхимия:** сварите зелье в котле по рецепту: реагенты, порядок, растолочь, помешать, нагреть.
-19. **Звёздная карта:** найдите созвездие среди ложных звёзд и соедините его линиями (готовые или свои созвездия).
-20. **Логическая таблица:** расставьте людей и предметы по местам по списку улик — классическая детективная задача.
-21. **Музыкальная шкатулка:** расставьте штифты на барабане, чтобы прозвучала мелодия, услышанная где-то в игре.
-22. **Портреты с изъяном:** найдите отличия между двумя картинами или спрятанные предметы (зоны ГМ отмечает прямо в окне).
-23. **Рунические плиты:** каждая плита переключает соседние — зажгите все руны (можно свои картинки).
-24. **Сдвижные плитки:** классические «пятнашки» с любой картинкой.
-25. **Танграм:** сложите силуэт из семи деталей; засчитывается любая верная раскладка, ГМ может записывать свои фигуры.
-26. **Шестерёнки:** расставьте шестерни на оси, чтобы ведущая провернула ведомую; есть режим фаз с цветными шестернями в тайном порядке.
-
-## ⚙️ Базовая механика и настройка
-
-### Как настроить загадку
-
-1. Нажмите правой кнопкой мыши по нужному Токену, Тайлу или Двери на сцене.
-2. В круговом меню (HUD) или в шапке окна настроек объекта (рядом с крестиком закрытия) появится золотая **иконка пазла "Enigma Box"**.
-3. Кликните по иконке, поставьте галочку **«Включить загадку»**, выберите тип из списка и настройте ответы, фоны и тексты.
-
-### Присутствие Мастера (GM)
-
-Из-за ограничений безопасности ядра Foundry VTT игроки не могут самостоятельно менять состояние закрытых дверей или стен. Модуль работает через скрытые сокеты: игрок решает загадку, отправляет сигнал Мастеру, и клиент ГМа физически открывает дверь. **Если Мастера нет в сети, прогресс сохранится**, но сама дверь откроется только тогда, когда Мастер зайдет в игру.
-
-### Режим Мастера (Обход загадок)
-
-Фаундри не обязывает ГМа решать собственные загадки. Мастер может свободно открывать двери и взаимодействовать с объектами как обычно. Если вы хотите обойти триггер загадки и открыть настройки объекта, просто зажмите клавишу **ALT** при клике.
-
-## 🔗 Интеграция с MATT (Monk's Active Tile Triggers)
-
-Enigma Box работает с MATT как единое целое:
-
-* **Загадка как действие MATT:** В списке действий тайла MATT (вкладка Triggers) есть отдельная категория **«Enigma Box»** с действием **«Запустить загадку»**.
-* **Умная пауза:** Поставьте это действие первым в списке триггеров. Когда игрок наступит на тайл, MATT откроет загадку и **поставит выполнение скрипта на паузу**. Только после успешного решения MATT продолжит работу и выполнит следующие действия (телепортирует, выдаст предмет и т.д.).
-* **Удаленная активация:** В настройках самой загадки есть поле *«ID целевого тайла»*. Привяжите туда ID другого тайла на сцене, и после успеха он сработает автоматически (например, решив загадку на пьедестале, вы откроете секретную стену в другой комнате).
-
-## 🤝 Обратная связь и баг-репорты
-
-Если вы столкнулись с ошибкой или у вас есть идеи по новым загадкам, пожалуйста, создайте Issue в этом репозитории!
-```eof
+Found a bug or have an idea for a new puzzle? Open an Issue!
