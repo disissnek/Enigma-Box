@@ -7,6 +7,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 from guide_source import GENERAL, PUZZLES, MANIFEST  # noqa: E402
+from guide_changes import CHANGES  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MEDIA_FS = os.path.join(ROOT, "docs", "media")
@@ -14,12 +15,12 @@ MEDIA_FS = os.path.join(ROOT, "docs", "media")
 T = {
     "ru": {
         "guide": "Enigma Box — руководство", "puzzles": "Загадки", "what": "Что это", "play": "Как играть",
-        "setup": "Настройка", "tip": "Совет", "soon": "Анимация появится позже.", "toc": "Содержание",
+        "setup": "Что можно менять", "tip": "Совет", "soon": "Анимация появится позже.", "toc": "Содержание",
         "other": "🇬🇧 English version", "other_file": "GUIDE.en.md", "video": "🔊 Смотреть видео со звуком",
     },
     "en": {
         "guide": "Enigma Box — Guide", "puzzles": "Puzzles", "what": "What it is", "play": "How to play",
-        "setup": "Setup", "tip": "Tip", "soon": "Animation coming soon.", "toc": "Contents",
+        "setup": "What you can change", "tip": "Tip", "soon": "Animation coming soon.", "toc": "Contents",
         "other": "🇷🇺 Русская версия", "other_file": "GUIDE.ru.md", "video": "🔊 Watch the video with sound",
     },
 }
@@ -66,7 +67,7 @@ def guide_md(lang):
         else:
             out += [f"*{t['soon']}*", ""]
         out += [f"**{t['what']}.** {d['what']}", "", f"**{t['play']}.** {d['play']}", "", f"**{t['setup']}:**", ""]
-        out += [f"- {s}" for s in d["setup"]]
+        out += [f"- {s}" for s in CHANGES[p["id"]][lang]["full"]]
         out.append("")
         if d.get("tip"):
             out += [f"> 💡 **{t['tip']}:** {d['tip']}", ""]
@@ -121,7 +122,7 @@ def journal(lang):
         body = media_html(p["media"], d["name"]) or f"<p><em>{t['soon']}</em></p>"
         body += f"<p><strong>{t['what']}.</strong> {inline_html(d['what'])}</p>"
         body += f"<p><strong>{t['play']}.</strong> {inline_html(d['play'])}</p>"
-        body += f"<p><strong>{t['setup']}:</strong></p><ul>" + "".join(f"<li>{inline_html(x)}</li>" for x in d["setup"]) + "</ul>"
+        body += f"<p><strong>{t['setup']}:</strong></p><ul>" + "".join(f"<li>{inline_html(x)}</li>" for x in CHANGES[p["id"]][lang]["full"]) + "</ul>"
         if d.get("tip"):
             body += f"<blockquote><p>💡 <strong>{t['tip']}:</strong> {inline_html(d['tip'])}</p></blockquote>"
         pages.append({"name": f"{i}. {d['name']}", "type": "text", "sort": sort,
@@ -150,12 +151,15 @@ README_TEXT = {
                      "**Shared progress** — all players see the same state; it survives closing the window.",
                      "**English and Russian**, switchable independently of Foundry's language."],
         "install_h": "Installation", "install": ["Paste this manifest URL into **Add-on Modules → Install Module**:", "", f"```\n{MANIFEST}\n```", "", "Requires [libWrapper](https://foundryvtt.com/packages/lib-wrapper). Recommended: [Monk's Active Tile Triggers](https://foundryvtt.com/packages/monks-active-tiles)."],
-        "where_h": "Doors, loot and tiles",
-        "where": "Enigma Box works with three kinds of objects — put a puzzle wherever the story needs it.",
-        "where_cells": [("setup-door", "🚪 Doors", "A locked door opens only when the puzzle is solved."),
-                        ("chest-token", "💰 Loot and chests", "Double-click a token — a chest, a casket, an altar — to open its puzzle."),
-                        ("setup-tile-matt", "🧱 Tiles (MATT)", "The tile's script waits for the solve, then opens a secret wall, teleports or gives an item.")],
-        "where_how": "Setup takes a minute: open the object's settings → **Enigma Box** → enable the puzzle, pick a type, configure it, save.",
+        "where_h": "Where puzzles activate",
+        "where": "A puzzle can sit on a door, a token or a tile. Here is where to find its settings in each case.",
+        "where_cells": [("setup-door", "🚪 Door", "Double-click a locked door → <b>Enigma Box</b> button in the window header. A player clicks the door and gets the puzzle; once it's solved, the door opens."),
+                        ("chest-token", "💰 Token: chest, loot, altar", "Right-click the token → <b>Enigma Box</b> icon in the HUD. Players open the puzzle by double-clicking the token."),
+                        ("setup-tile-matt", "🧱 Tile (MATT)", "Right-click the tile → <b>Enigma Box</b>, then add the <i>Run puzzle</i> action in MATT. The rest of the script runs after the solve.")],
+        "where_how": "Every puzzle also has a window title, a flavour description and a target tile that fires after the solve.",
+        "lang_h": "Module language",
+        "lang": "**Game Settings → Enigma Box → Enigma Box Language.** By default the module follows Foundry's language; you can force Russian or English separately — puzzle windows, settings, MATT actions and the built-in examples all switch.",
+        "changes": "You can change",
         "gallery_h": "Puzzles", "guide_h": "📖 Full guide", "guide": "Every puzzle, every setting, MATT and tips: **[docs/GUIDE.en.md](docs/GUIDE.en.md)**. The same guide is available inside Foundry as the **Enigma Box — Guide / Руководство** compendium.",
         "video": "🔊 with sound",
         "feedback": "Found a bug or have an idea for a new puzzle? Open an Issue!",
@@ -171,12 +175,15 @@ README_TEXT = {
                      "**Общий прогресс** — все игроки видят одно и то же, прогресс не теряется при закрытии окна.",
                      "**Русский и английский**, переключаются независимо от языка Foundry."],
         "install_h": "Установка", "install": ["Вставьте ссылку на манифест в **Add-on Modules → Install Module**:", "", f"```\n{MANIFEST}\n```", "", "Нужен [libWrapper](https://foundryvtt.com/packages/lib-wrapper). Рекомендуется [Monk's Active Tile Triggers](https://foundryvtt.com/packages/monks-active-tiles)."],
-        "where_h": "Двери, лут и тайлы",
-        "where": "Enigma Box работает с тремя видами объектов — загадку можно поставить туда, где она нужна по сюжету.",
-        "where_cells": [("setup-door", "🚪 Двери", "Запертая дверь откроется, только когда загадку решат."),
-                        ("chest-token", "💰 Лут и сундуки", "Двойной клик по токену — сундуку, шкатулке, алтарю — открывает его загадку."),
-                        ("setup-tile-matt", "🧱 Тайлы (MATT)", "Сценарий тайла ждёт решения, а потом открывает тайник, телепортирует или выдаёт предмет.")],
-        "where_how": "Настройка занимает минуту: настройки объекта → **Enigma Box** → включить загадку, выбрать тип, настроить, сохранить.",
+        "where_h": "Где активируются загадки",
+        "where": "Загадку можно поставить на дверь, токен или тайл. Вот где найти её настройки в каждом случае.",
+        "where_cells": [("setup-door", "🚪 Дверь", "Двойной клик по запертой двери → кнопка <b>Enigma Box</b> в заголовке окна. Игрок кликает по двери и получает загадку, после решения дверь открывается."),
+                        ("chest-token", "💰 Токен: сундук, лут, алтарь", "Правый клик по токену → иконка <b>Enigma Box</b> в HUD. Игроки открывают загадку двойным кликом по токену."),
+                        ("setup-tile-matt", "🧱 Тайл (MATT)", "Правый клик по тайлу → <b>Enigma Box</b>, затем в MATT действие <i>«Запустить загадку»</i>. Остальной сценарий выполнится после решения.")],
+        "where_how": "У любой загадки есть ещё заголовок окна, художественное описание и тайл, который сработает после решения.",
+        "lang_h": "Язык модуля",
+        "lang": "**Настройки игры → Enigma Box → Язык интерфейса Enigma Box.** По умолчанию модуль говорит на языке Foundry, но можно отдельно включить русский или английский — переключатся окна загадок, настройки, действия MATT и готовые примеры.",
+        "changes": "Можно менять",
         "gallery_h": "Загадки", "guide_h": "📖 Полное руководство", "guide": "Все загадки, все настройки, MATT и советы: **[docs/GUIDE.ru.md](docs/GUIDE.ru.md)**. То же руководство есть внутри Foundry — компендиум **Enigma Box — Guide / Руководство**.",
         "video": "🔊 со звуком",
         "feedback": "Нашли ошибку или есть идея новой загадки? Откройте Issue!",
@@ -194,13 +201,14 @@ def readme(lang):
     for media, head, text in r["where_cells"]:
         out.append(f"<td align=\"center\" valign=\"top\" width=\"33%\"><img src=\"docs/media/{media}.webp\" width=\"260\" alt=\"{head}\"><br><b>{head}</b><br><sub>{text}</sub></td>")
     out += ["</tr></table>", "", r["where_how"], ""]
+    out += [f"### {r['lang_h']}", "", "<img src=\"docs/media/settings-language.webp\" width=\"420\" alt=\"" + r["lang_h"] + "\">", "", r["lang"], ""]
     out += [f"## {r['gallery_h']}", "", "<table>"]
     cells = []
     for i, p in enumerate(PUZZLES, 1):
         d = p[lang]
         img = f"<img src=\"docs/media/{p['media']}.webp\" width=\"320\" alt=\"{d['name']}\"><br>" if has_media(p["media"]) else ""
         vid = f"<a href=\"docs/media/{p['media']}.mp4\">{r['video']}</a><br>" if has_video(p["media"]) else ""
-        cells.append(f"<td align=\"center\" valign=\"top\" width=\"50%\">{img}{vid}<b>{i}. {d['name']}</b><br><sub>{d['what']}</sub></td>")
+        cells.append(f"<td align=\"center\" valign=\"top\" width=\"50%\">{img}{vid}<b>{i}. {d['name']}</b><br><sub>{d['what']}</sub><br><sub><i>{r['changes']}: {CHANGES[p['id']][lang]['short']}</i></sub></td>")
     for k in range(0, len(cells), 2):
         out.append("<tr>" + "".join(cells[k:k + 2]) + "</tr>")
     out += ["</table>", "", f"## {r['guide_h']}", "", r["guide"], "", "---", "", r["feedback"], ""]
